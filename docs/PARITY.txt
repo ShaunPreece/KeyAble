@@ -21,7 +21,8 @@ in a browser.
 ----------------------------
 - Change keys on layers other than the Mac or Windows layer and its Fn layer,
   for example the Fn2 layer.
-- Assign layer-switching keys (section 9).
+- Assign layer-switching keys (section 9), other than Default, which KeyAble
+  offers as Switch to Mac Layout and Switch to Windows Layout.
 - Keys that hold several modifiers at once, such as Hyper (Ctrl, Shift, Alt
   and Windows) and Meh (Ctrl, Shift and Alt). A single key can already send
   all four modifiers with another key, from Build a Keyboard Shortcut.
