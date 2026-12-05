@@ -117,6 +117,33 @@ test('macros and Mission Control follow the keycode numbering of the firmware', 
     { ...macro3, macro: 0x5F14, missionControl: 0x5F84, inMacroSteps: false });
 });
 
+test('both layouts offer keys that switch layout, in each firmware numbering, and ZMK has none', async () => {
+  const layoutKeys = async pid => {
+    const page = await demoPage(pid);
+    const out = await page.evaluate(() => {
+      const switchKeys = os => offeredSystemKeys(os)
+        .filter(k => k.label.startsWith('Switch to'))
+        .map(k => ({ ...k, name: codeName(k.code) }));
+      return { mac: switchKeys('mac'), win: switchKeys('win'), roles: activeLayerRoles() };
+    });
+    await page.close();
+    return out;
+  };
+  const expected = (base, { mac, win }) => [
+    { label: 'Switch to Mac Layout',     code: base | mac, os: 'mac',     name: 'Switch to Mac Layout' },
+    { label: 'Switch to Windows Layout', code: base | win, os: 'windows', name: 'Switch to Windows Layout' },
+  ];
+  for (const [pid, base] of [[V6_MAX_ANSI, 0x5240], [V2_MAX_ANSI, 0x5240], [V1_ANSI, 0x5240], [K2_PRO_ANSI, 0x5200]]) {
+    const out = await layoutKeys(pid);
+    assert.deepEqual(out.mac, expected(base, out.roles), `PID ${pid.toString(16)}`);
+    assert.deepEqual(out.win, out.mac, `PID ${pid.toString(16)}`);
+  }
+  // The five-layer V2 Max has its Windows layer at 1, not 2.
+  assert.equal((await layoutKeys(V2_MAX_ANSI)).mac[1].code, 0x5241);
+  const zmk = await layoutKeys(B_PRO_BOARDS[0]);
+  assert.deepEqual([zmk.mac, zmk.win], [[], []]);
+});
+
 test('lighting on protocol 9 firmware works on RGB boards and is unsupported on White ones', async () => {
   const lighting = async pid => {
     const page = await demoPage(pid);
@@ -627,7 +654,7 @@ async function settingsPage(pid) {
 }
 
 const shownSettings = page => page.evaluate(() =>
-  ['setting-fn-lock', 'setting-actuation', 'setting-debounce', 'setting-split-debounce', 'setting-polling', 'setting-sleep']
+  ['setting-fn-lock', 'setting-layout-keys', 'setting-actuation', 'setting-debounce', 'setting-split-debounce', 'setting-polling', 'setting-sleep']
     .filter(id => !document.getElementById(id).hidden));
 
 test('Keyboard Settings asks for a keyboard when none is connected', async () => {
@@ -639,22 +666,32 @@ test('Keyboard Settings asks for a keyboard when none is connected', async () =>
   await page.close();
 });
 
-test('a board with no settings and no top row has no Step 1 hint, and Keyboard Settings says so', async () => {
+test('a board with no Keychron settings and no top row offers switch keys alone', async () => {
   const page = await demoPage(K6_PRO_ANSI);
-  assert.equal(await page.locator('#settings-hint').isVisible(), false);
+  assert.equal((await page.locator('#settings-hint').textContent()).trim(),
+    "You can change this keyboard's Mac and Windows switch keys in Keyboard Settings (Alt+5).");
+  await page.keyboard.press('Alt+5');
+  await page.locator('#setting-layout-keys:visible').waitFor();
+  assert.deepEqual(await shownSettings(page), ['setting-layout-keys']);
+  await page.close();
+});
+
+test('a board with nothing to change says so in Keyboard Settings', async () => {
+  const page = await demoPage(K6_PRO_ANSI);
+  await page.evaluate(() => { window.layoutSwitchKeys = () => []; });   // as firmware without DF
   await page.keyboard.press('Alt+5');
   await page.locator('#settings-status-text', { hasText: "This keyboard's firmware has no settings KeyAble can change." }).waitFor();
   assert.deepEqual(await shownSettings(page), []);
   await page.close();
 });
 
-test('a board with a top row and no Keychron settings offers Fn Lock alone', async () => {
+test('a board with a top row and no Keychron settings offers Fn Lock and switch keys', async () => {
   const page = await demoPage(K2_PRO_ANSI);
   assert.equal((await page.locator('#settings-hint').textContent()).trim(),
-    "You can change this keyboard's Fn lock in Keyboard Settings (Alt+5).");
+    "You can change this keyboard's Fn lock and Mac and Windows switch keys in Keyboard Settings (Alt+5).");
   await page.keyboard.press('Alt+5');
   await page.locator('#setting-fn-lock:visible').waitFor();
-  assert.deepEqual(await shownSettings(page), ['setting-fn-lock']);
+  assert.deepEqual(await shownSettings(page), ['setting-fn-lock', 'setting-layout-keys']);
   assert.equal(await page.locator('#settings-reset-row').isVisible(), false);
   await page.close();
 });
@@ -676,18 +713,18 @@ test('Fn Lock swaps the top row of one layout, says so, and swaps it back to fac
   await page.keyboard.press('Alt+5');
   await page.locator('#setting-fn-lock:visible').waitFor();
   assert.equal(await page.locator('#fn-lock-now-mac').textContent(),
-    'On the Mac layout, the top row types its media keys, and Fn plus a key gives F1 to F12.');
+    'On the Mac layout, the top row controls brightness, volume and media, and Fn plus a key gives F1 to F12.');
   assert.equal(await page.locator('#fn-lock-now-windows').textContent(),
-    'On the Windows layout, the top row types F1 to F12, and Fn plus a key gives its media key.');
+    'On the Windows layout, the top row types F1 to F12, and Fn plus a key controls brightness, volume and media.');
   const factoryMac = await topRow(page, 'mac');
   const factoryWin = await topRow(page, 'windows');
 
   const macButton = page.locator('#btn-fn-lock-mac');
-  assert.equal(await macButton.textContent(), 'Put F1 to F12 First on the Mac Layout');
+  assert.equal(await macButton.textContent(), 'Make F1 to F12 Work Without Fn on the Mac Layout');
   await macButton.click();
   await page.locator('#sr-live', { hasText: 'Done. On the Mac layout, the top row now types F1 to F12. ' +
-    "Hold Fn for its media keys. Your keyboard's switch is set to Windows, so this takes effect when you flip it to Mac." }).waitFor();
-  assert.equal(await macButton.textContent(), 'Put Media Keys First on the Mac Layout');
+    "Hold Fn for brightness, volume and media. Your keyboard's switch is set to Windows, so this takes effect when you flip it to Mac." }).waitFor();
+  assert.equal(await macButton.textContent(), 'Make Brightness, Volume and Media Work Without Fn on the Mac Layout');
   const swapped = await topRow(page, 'mac');
   for (const label of Object.keys(swapped)) {
     assert.deepEqual(swapped[label], [factoryMac[label][1], factoryMac[label][0]], `${label} swapped`);
@@ -695,7 +732,7 @@ test('Fn Lock swaps the top row of one layout, says so, and swaps it back to fac
   assert.deepEqual(await topRow(page, 'windows'), factoryWin, 'the Windows layout is left alone');
 
   await macButton.click();
-  await page.locator('#sr-live', { hasText: 'Done. On the Mac layout, the top row now types its media keys.' }).waitFor();
+  await page.locator('#sr-live', { hasText: 'Done. On the Mac layout, the top row now controls brightness, volume and media.' }).waitFor();
   assert.deepEqual(await topRow(page, 'mac'), factoryMac);
   await page.close();
 });
@@ -713,8 +750,8 @@ test('Fn Lock leaves a key with its F key on neither layer alone, and calls a pa
   await page.keyboard.press('Alt+5');
   await page.locator('#setting-fn-lock:visible').waitFor();
   assert.equal(await page.locator('#fn-lock-now-windows').textContent(),
-    'On the Windows layout, some top-row keys type their F key first and some their media key.');
-  assert.equal(await page.locator('#btn-fn-lock-windows').textContent(), 'Put F1 to F12 First on the Windows Layout');
+    'On the Windows layout, some top-row keys type their F key without Fn and some control brightness, volume or media.');
+  assert.equal(await page.locator('#btn-fn-lock-windows').textContent(), 'Make F1 to F12 Work Without Fn on the Windows Layout');
   await page.locator('#btn-fn-lock-windows').click();
   await page.locator('#sr-live', { hasText: 'Done. On the Windows layout, the top row now types F1 to F12.' }).waitFor();
   const codes = await page.evaluate(async () => {
@@ -728,13 +765,78 @@ test('Fn Lock leaves a key with its F key on neither layer alone, and calls a pa
   await page.close();
 });
 
+// Each letter's code on the Mac and Windows Fn layers.
+const fnCodes = (page, labels) => page.evaluate(async labels => {
+  const R = activeLayerRoles();
+  const out = {};
+  for (const label of labels) {
+    const key = activeLayout().keys.find(k => k.label === label);
+    out[label] = [await readKeyCodeOnLayer(fnLayerFor(R.mac), key), await readKeyCodeOnLayer(fnLayerFor(R.win), key)];
+  }
+  return out;
+}, labels);
+
+// Opens Choose Switch Keys, picks the letters, and presses Set Up.
+async function chooseSwitchKeys(page, mac, windows) {
+  await page.locator('#btn-layout-keys').click();
+  await page.locator('#layout-keys-dialog[open]').waitFor();
+  if (mac) await page.locator('#layout-key-mac').selectOption(mac);
+  if (windows) await page.locator('#layout-key-windows').selectOption(windows);
+  await page.locator('#btn-layout-keys-save').click();
+}
+
+test('switch keys offer only free letters, set up both layouts, move a key, and are removed', async () => {
+  const page = await demoPage(V6_MAX_ANSI);
+  await page.keyboard.press('Alt+5');
+  await page.locator('#setting-layout-keys:visible').waitFor();
+  assert.equal(await page.locator('#layout-keys-now').textContent(), 'Not set up.');
+  assert.equal(await page.locator('#btn-remove-layout-keys').isVisible(), false);
+  const factory = await fnCodes(page, ['M', 'P', 'K']);
+
+  await page.locator('#btn-layout-keys').click();
+  await page.locator('#layout-keys-dialog[open]').waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'layout-key-mac');
+  const offered = await page.locator('#layout-key-mac option').allTextContents();
+  assert.ok(!offered.includes('W'), 'Fn plus W is a lighting key');
+  assert.equal(await page.locator('#layout-key-mac').inputValue(), 'M');
+  assert.equal(await page.locator('#layout-key-windows').inputValue(), 'P');
+  await page.keyboard.press('Escape');
+  await page.locator('#sr-live', { hasText: 'Switch keys not changed.' }).waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-layout-keys');
+  assert.deepEqual(await fnCodes(page, ['M', 'P']), { M: factory.M, P: factory.P });
+
+  await chooseSwitchKeys(page);
+  await page.locator('#sr-live', { hasText: 'Done. From either layout, Fn plus M switches to Mac, and Fn plus P to Windows.' }).waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-layout-keys');
+  const [mac, win] = await page.evaluate(() => layoutSwitchKeys().map(k => k.code));
+  assert.deepEqual(await fnCodes(page, ['M', 'P']), { M: [mac, mac], P: [win, win] });
+  assert.equal(await page.locator('#layout-keys-now').textContent(),
+    'Fn plus M switches to Mac, and Fn plus P to Windows.');
+
+  await chooseSwitchKeys(page, 'K');
+  await page.locator('#sr-live', { hasText: 'Fn plus K switches to Mac' }).waitFor();
+  assert.deepEqual(await fnCodes(page, ['M', 'K']), { M: factory.M, K: [mac, mac] });
+
+  await chooseSwitchKeys(page, 'K', 'K');
+  await page.locator('#layout-keys-error', { hasText: 'Choose two different letters.' }).waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'layout-key-windows');
+  await page.locator('#btn-layout-keys-cancel').click();
+
+  await page.locator('#btn-remove-layout-keys').click();
+  await page.locator('#sr-live', { hasText: 'Done. The switch keys are removed.' }).waitFor();
+  assert.deepEqual(await fnCodes(page, ['M', 'P', 'K']), factory);
+  assert.equal(await page.locator('#btn-remove-layout-keys').isVisible(), false);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-layout-keys');
+  await page.close();
+});
+
 test('a Max board offers debounce and sleep times, and applies debounce', async () => {
   const page = await demoPage(V6_MAX_ANSI);
   assert.equal((await page.locator('#settings-hint').textContent()).trim(),
-    "You can change this keyboard's Fn lock, debounce and wireless sleep times in Keyboard Settings (Alt+5).");
+    "You can change this keyboard's Fn lock, Mac and Windows switch keys, debounce and wireless sleep times in Keyboard Settings (Alt+5).");
   await page.keyboard.press('Alt+5');
   await page.locator('#setting-debounce:visible').waitFor();
-  assert.deepEqual(await shownSettings(page), ['setting-fn-lock', 'setting-debounce', 'setting-sleep']);
+  assert.deepEqual(await shownSettings(page), ['setting-fn-lock', 'setting-layout-keys', 'setting-debounce', 'setting-sleep']);
   assert.equal(await page.locator('#debounce-now').textContent(), "Now 5 milliseconds (Keychron's usual).");
 
   await page.locator('#debounce-ms').fill('12');
@@ -877,14 +979,14 @@ test("Reset All Settings asks first, lists only what changes, and returns each t
 test('an HE board sets one actuation point for every key, replacing keys with their own', async () => {
   const page = await demoPage(K2_HE_ANSI);
   assert.equal((await page.locator('#settings-hint').textContent()).trim(),
-    "You can change this keyboard's Fn lock and actuation point in Keyboard Settings (Alt+5).");
+    "You can change this keyboard's Fn lock, Mac and Windows switch keys and actuation point in Keyboard Settings (Alt+5).");
   await page.evaluate(() => {   // as if Keychron's Launcher had given one key its own point
     const a = hidDevice.analog;
     DemoAnalogMatrix.setTravel(a.profiles[0], a.keyAt(2, 1), { mode: 1, point: 5, sens: 4, releaseSens: 4 });
   });
   await page.keyboard.press('Alt+5');
   await page.locator('#setting-actuation:visible').waitFor();
-  assert.deepEqual(await shownSettings(page), ['setting-fn-lock', 'setting-actuation']);
+  assert.deepEqual(await shownSettings(page), ['setting-fn-lock', 'setting-layout-keys', 'setting-actuation']);
   const now = await page.locator('#actuation-now').textContent();
   assert.match(now, /^Now 2\.0 millimetres \(Keychron's usual\)\. This changes profile 1 of 3/);
   assert.match(now, /1 key has its own settings/);

@@ -876,6 +876,29 @@
   </div>
 </dialog>
 
+<!-- Opened from Keyboard Settings. The Mac list has autofocus; nothing is written until
+     Set Up. -->
+<dialog id="layout-keys-dialog"
+        class="choice-card"
+        aria-labelledby="h-layout-keys-dialog"
+        aria-describedby="layout-keys-dialog-desc">
+  <h3 id="h-layout-keys-dialog" tabindex="-1">Choose Switch Keys.</h3>
+  <p id="layout-keys-dialog-desc">Only letters with no Fn action of their own are listed.</p>
+  <div class="lighting-row">
+    <label for="layout-key-mac">Switch to Mac with Fn plus:</label>
+    <select id="layout-key-mac" autofocus></select>
+  </div>
+  <div class="lighting-row">
+    <label for="layout-key-windows">Switch to Windows with Fn plus:</label>
+    <select id="layout-key-windows" aria-describedby="layout-keys-error"></select>
+  </div>
+  <p id="layout-keys-error" class="hint" role="alert" style="margin-top:.75rem"></p>
+  <div class="btn-row" style="margin-top:.5rem">
+    <button id="btn-layout-keys-save" class="primary" data-action="setUpLayoutKeys">Set Up</button>
+    <button id="btn-layout-keys-cancel" data-action="cancelLayoutKeysDialog">Cancel</button>
+  </div>
+</dialog>
+
 <!-- Write-target dialog, opened from the Step 3 summary line. Native radios are
      safe here: arrowing changes the selection, but nothing is applied until Save. -->
 <dialog id="wt-dialog"
@@ -1464,7 +1487,7 @@
       <!-- - Sub-panel: System - -->
       <div id="panel-system" role="tabpanel" aria-labelledby="at-system" hidden>
         <h3 id="h-panel-system" tabindex="-1">Choose a System Key.</h3>
-        <p id="at-system-desc">System shortcuts for your chosen layout, such as Lock Screen, screenshots, and app or window actions.</p>
+        <p id="at-system-desc">System shortcuts for your chosen layout, such as Lock Screen, screenshots, and app or window actions, and keys that switch between the Mac and Windows layouts.</p>
         <span id="system-lb-label" class="lb-label">System action:</span>
         <div class="listbox-wrapper">
           <div id="system-listbox"
@@ -1752,7 +1775,18 @@
       <!-- Each release adds its version above the previous one. -->
       <div class="card">
         <h3 style="border-left:none;padding-left:0;margin-bottom:.6rem">What's New.</h3>
-        <h4 style="margin-top:.5rem">Version 1.7, 24th November 2026</h4>
+        <h4 style="margin-top:.5rem">Version 1.8, 5th December 2026</h4>
+        <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
+          <li>Switch between Mac and Windows from the keyboard: in Keyboard Settings, Choose
+            Switch Keys sets Fn plus one letter for Mac and Fn plus another for Windows, M and P
+            unless you choose others. The same two actions are in the System Key tab for any
+            key. Not on B Pro or Ultra 8K keyboards.</li>
+          <li>Fn Lock's buttons now say what each choice does, such as Make F1 to F12 Work
+            Without Fn on the Mac Layout.</li>
+          <li>Help explains why the Mac's own function key setting has no effect on a Keychron
+            keyboard.</li>
+        </ul>
+        <h4 style="margin-top:1rem">Version 1.7, 24th November 2026</h4>
         <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
           <li>Fn Lock, in Keyboard Settings: one button for each layout swaps the top row, so F1
             to F12 work without holding Fn on the Mac layout, or the media keys on the Windows
@@ -1913,7 +1947,8 @@
         <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
           <li>Change keys on layers other than the Mac or Windows layer and its Fn layer, for
             example the Fn2 layer.</li>
-          <li>Assign keys that switch between layers.</li>
+          <li>Assign keys that switch between layers, other than the Mac and Windows layouts,
+            which the System Key tab has.</li>
           <li>Keys that hold several modifiers at once, such as Hyper (Ctrl, Shift, Alt and
             Windows) and Meh (Ctrl, Shift and Alt). A single key can already send all four
             modifiers with another key, from Build a Keyboard Shortcut.</li>
@@ -2026,9 +2061,11 @@
           Layout" button. Your choice lasts until the keyboard disconnects: each new
           connection starts on the layout that matches the switch. If you move the one keyboard between a Mac and a Windows computer
           and want a change on both, make it once for each layout: shortcuts and System Keys
-          use different keys on a Mac and on Windows.
-          If a change seems to disappear, check that the slide switch matches the layout you
-          edited.
+          use different keys on a Mac and on Windows. To change layout without moving the
+          switch, set up switch keys: see "Can I switch between Mac and Windows without the
+          switch on the keyboard?" below.
+          If a change seems to disappear, check that the keyboard is in the layout you edited:
+          the one the switch chooses, or the one your switch keys last chose.
         </p>
 
         <h4 style="margin-top:1.25rem">Do I need to install anything? Is it safe?</h4>
@@ -2159,7 +2196,8 @@
         <h4 style="margin-top:1.25rem">What can I change in Keyboard Settings?</h4>
         <p data-nav-keys>
           Keyboard Settings, Alt plus 5, shows Fn Lock on every keyboard with a top row of F
-          keys, and the settings your keyboard's firmware has: the
+          keys, Switch Between Mac and Windows on every keyboard that can have it, and the settings your
+          keyboard's firmware has: the
           actuation point on HE keyboards, debounce and the wireless sleep times on keyboards
           with recent Keychron firmware, and the polling rate on Ultra 8K keyboards. Each
           setting says what it does and when it helps, and changes only when you press its
@@ -2183,8 +2221,10 @@
         <h4 style="margin-top:1.25rem">How do I make F2 rename a file without holding Fn? Is there an Fn lock?</h4>
         <p data-nav-keys>
           Keychron keyboards have no Fn lock key. Instead, the Mac and Windows switch chooses
-          what the top row does: on the Windows layout F1 to F12 come first and the media keys
-          need Fn, and on the Mac layout it is the other way round. To change that, use Fn Lock
+          what the top row does: on the Windows layout F1 to F12 come first and brightness,
+          volume and media need Fn, and on the Mac layout it is the other way round. The Mac's own setting, Use
+          F1, F2, etc. keys as standard function keys, has no effect on a Keychron keyboard,
+          because the keyboard itself decides what each key sends. To change that, use Fn Lock
           in Keyboard Settings, Alt plus 5. Each layout has its own button, which swaps every
           top-row key between the key on its own and Fn plus the key, so the change stays on
           the keyboard and works on any computer. Press it again to swap back.
@@ -2194,6 +2234,30 @@
           saved setup file keeps them, and Reset Keyboard to Default Settings puts them back.
           Reset All Settings to Keychron's Usual leaves them as they are. A top-row key you
           have changed both on its own and with Fn is left alone.
+        </p>
+
+        <h4 style="margin-top:1.25rem">Can I switch between Mac and Windows without the switch on the keyboard?</h4>
+        <p data-nav-keys>
+          Yes, with two keys: Fn plus one key switches to the Mac layout, and Fn plus another
+          to Windows. The keyboard does not say which layout it is in, so a key for each is
+          surer than one that toggles: press the one you want, and if you are already there,
+          nothing changes. Set them up with Choose Switch Keys, under Switch Between Mac and
+          Windows in Keyboard Settings, Alt plus 5. It suggests Fn plus M for Mac and Fn plus P
+          for PC, and offers only letters whose Fn action is unused, since on many Keychron
+          keyboards Fn plus the letters on the left control the lighting. Remove Switch Keys
+          gives the letters back their usual actions.
+        </p>
+        <p>
+          The same two actions are in the System Key tab, as Switch to Mac Layout and Switch to
+          Windows Layout, for any other key. Set each on both layouts, so it works whichever
+          layout you are in.
+        </p>
+        <p>
+          The switch still wins: moving it changes the layout as usual, and the keyboard goes
+          back to the switch's layout whenever it starts up or wakes from sleep on Bluetooth or
+          2.4 GHz. A longer wireless sleep time in Keyboard Settings makes that happen less
+          often. Switch keys are not available on B Pro or Ultra 8K keyboards, whose firmware
+          does not have them.
         </p>
 
         <h4 style="margin-top:1.25rem">Is there a light theme?</h4>
@@ -2406,10 +2470,10 @@
       <div id="setting-fn-lock" class="card" hidden>
         <h3>Fn Lock.</h3>
         <p>
-          Choose what the top row does when you press a key on its own: F1 to F12, or its
-          media keys, such as brightness and volume. The other is on Fn plus the key.
-          Keychron puts the media keys first on the Mac layout and F1 to F12 first on the
-          Windows layout, and the switch on the keyboard chooses the layout.
+          Choose what the top row does when you press a key on its own: F1 to F12, or
+          brightness, volume and media. The other is on Fn plus the key. Keychron's usual is
+          brightness, volume and media on the Mac layout and F1 to F12 on the Windows layout,
+          and the switch on the keyboard chooses the layout.
         </p>
         <p id="fn-lock-now-mac" class="setting-now"></p>
         <div class="btn-row">
@@ -2418,6 +2482,20 @@
         <p id="fn-lock-now-windows" class="setting-now"></p>
         <div class="btn-row">
           <button id="btn-fn-lock-windows" data-action="toggleFnLock" data-os="windows"></button>
+        </div>
+      </div>
+
+      <div id="setting-layout-keys" class="card" hidden>
+        <h3>Switch Between Mac and Windows.</h3>
+        <p>
+          Fn plus a letter can do what the switch on the back does: one letter for Mac, one
+          for Windows. The keyboard goes back to the switch's setting when it starts up or
+          wakes from sleep.
+        </p>
+        <p id="layout-keys-now" class="setting-now"></p>
+        <div class="btn-row">
+          <button id="btn-layout-keys" data-action="openLayoutKeysDialog">Choose Switch Keys</button>
+          <button id="btn-remove-layout-keys" data-action="removeLayoutKeys">Remove Switch Keys</button>
         </div>
       </div>
 
@@ -21650,11 +21728,15 @@ const CMD_KC_ANALOG = 0xA9;             // HE boards' analog matrix: actuation, 
 // keychronRange spans the codes a firmware build numbers for itself: one may mean
 // another key in a different build of the same board's firmware, so a backup's codes
 // in it are written back only onto the build that made it.
+// defaultLayerBase is QMK's DF(0), "set the default layer", which the OS switch also
+// sets: 0x5200 before QMK 0.19, 0x5240 after. Keychron's ZMK firmware does not map DF
+// to any action, so it has none.
 const VIA_PROTOCOL_9  = 0x0009;
 const VIA_PROTOCOL_11 = 0x000B;
 const VIA_PROTOCOL_12 = 0x000C;
 const KEYCODES_PROTOCOL_9 = {
   macroBase: 0x5F12, macroKeycodeCount: 16, keychronRange: [0x5F80, 0x5FFF],
+  defaultLayerBase: 0x5200,
   missionControl: 0x5F84, launchpad: 0x5F85,
   keychronNames: {
     0x5F80: 'Left Option', 0x5F81: 'Right Option', 0x5F82: 'Left Command', 0x5F83: 'Right Command',
@@ -21664,6 +21746,7 @@ const KEYCODES_PROTOCOL_9 = {
 };
 const KEYCODES_PROTOCOL_11 = {
   macroBase: 0x7700, macroKeycodeCount: 32, keychronRange: [0x7E00, 0x7FFF],
+  defaultLayerBase: 0x5240,
   missionControl: 0x7F00, launchpad: 0x7F01,
   keychronNames: {
     0x7F00: 'Mission Control', 0x7F01: 'Launchpad', 0x7F02: 'Left Option', 0x7F03: 'Right Option',
@@ -21673,6 +21756,7 @@ const KEYCODES_PROTOCOL_11 = {
 };
 const KEYCODES_PROTOCOL_12 = {
   macroBase: 0x7700, macroKeycodeCount: 32, keychronRange: [0x7E00, 0x7FFF],
+  defaultLayerBase: 0x5240,
   missionControl: 0x00C1, launchpad: 0x00C2,
   keychronNames: {
     0x7E00: 'Left Option', 0x7E01: 'Right Option', 0x7E02: 'Left Command', 0x7E03: 'Right Command',
@@ -21682,6 +21766,7 @@ const KEYCODES_PROTOCOL_12 = {
 };
 const KEYCODES_ZMK = {
   macroBase: 0x7700, macroKeycodeCount: 16, keychronRange: [0x7E00, 0x7FFF],
+  defaultLayerBase: null,
   missionControl: 0x00C1, launchpad: 0x00C2,
   keychronNames: {
     0x7E00: 'Bluetooth 1', 0x7E01: 'Bluetooth 2', 0x7E02: 'Bluetooth 3', 0x7E03: 'Bootloader',
@@ -21968,7 +22053,24 @@ function systemKeySet(os) {
 function offeredSystemKeys(os) {
   const model = modelFactory();
   const held = new Set(model ? model.layers.flatMap(Object.values) : []);
-  return systemKeySet(os).keys.filter(k => k.code <= 0x1FFF || held.has(k.code));
+  return [...systemKeySet(os).keys.filter(k => k.code <= 0x1FFF || held.has(k.code)),
+          ...layoutSwitchKeys()];
+}
+
+// Keys that do what the Mac and Windows switch does, by setting the default layer. Both
+// are offered on both layouts, so each key goes to one layout whichever is active.
+// The firmware reads the switch again on every start and on waking from wireless sleep,
+// which sets the layout back to the switch's.
+// Offered only on firmware with DF and a board whose factory data has both base layers.
+function layoutSwitchKeys() {
+  const base = deviceKeycodes.defaultLayerBase;
+  const model = modelFactory();
+  const { mac, win } = activeLayerRoles();
+  if (base === null || !model || !model.layers[mac] || !model.layers[win]) return [];
+  return [
+    { label: 'Switch to Mac Layout',     code: base | mac, os: 'mac' },
+    { label: 'Switch to Windows Layout', code: base | win, os: 'windows' },
+  ];
 }
 
 // - Shortcut key picker options -
@@ -27391,6 +27493,8 @@ function codeName(code) {
   if (deviceKeycodes.keychronNames[code]) return deviceKeycodes.keychronNames[code];
   if (MEDIA_KEYCODE_TO_LABEL[code]) return MEDIA_KEYCODE_TO_LABEL[code];
   if (code <= 0xFF && KEYCODE_TO_LABEL[code]) return KEYCODE_TO_LABEL[code];
+  const layoutSwitch = layoutSwitchKeys().find(k => k.code === code);
+  if (layoutSwitch) return layoutSwitch.label;
   return systemOrComboName(code, currentViewOS());
 }
 
@@ -29704,8 +29808,8 @@ async function executeResetAll() {
 // Bump KEYABLE_VERSION by hand at a real release (MAJOR.MINOR.PATCH: a small
 // fix is a PATCH, a new feature a MINOR); update KEYABLE_RELEASE_DATE (ISO)
 // to that day. showAppVersion writes it under the page title and the Help page.
-const KEYABLE_VERSION       = '1.7';
-const KEYABLE_RELEASE_DATE  = '2026-11-24';   // ISO yyyy-mm-dd
+const KEYABLE_VERSION       = '1.8';
+const KEYABLE_RELEASE_DATE  = '2026-12-05';   // ISO yyyy-mm-dd
 
 // The human-friendly version string, e.g. "Version 1.3, released
 // 10 November 2026". Falls back to just the version if the date cannot be parsed.
@@ -31156,8 +31260,8 @@ function showSettingsStatus(text) {
 
 async function loadSettings() {
   const token = ++settingsLoadToken;
-  ['setting-fn-lock', 'setting-actuation', 'setting-debounce', 'setting-split-debounce', 'setting-polling',
-    'setting-sleep', 'settings-reset-row'].forEach(id => { $(id).hidden = true; });
+  ['setting-fn-lock', 'setting-layout-keys', 'setting-actuation', 'setting-debounce', 'setting-split-debounce',
+    'setting-polling', 'setting-sleep', 'settings-reset-row'].forEach(id => { $(id).hidden = true; });
   $('settings-not-connected').hidden = true;
   showSettingsStatus('');
 
@@ -31172,11 +31276,12 @@ async function loadSettings() {
   const actuation = layout ? await readActuation(layout) : null;
   const misc      = await readMiscSettingsForPage();
   const fnLock    = await readFnLock();
+  const layoutKeys = await readLayoutKeys();
   if (token !== settingsLoadToken) return;
 
-  settingsState = { actuation, ...misc, fnLock };
+  settingsState = { actuation, ...misc, fnLock, layoutKeys };
   const hasKeychronSettings = !!(actuation || misc.debounce || misc.splitDebounce || misc.sleep || misc.pollingRate);
-  if (!hasKeychronSettings && !fnLock.mac && !fnLock.windows) {
+  if (!hasKeychronSettings && !fnLock.mac && !fnLock.windows && !layoutKeys) {
     const none = "This keyboard's firmware has no settings KeyAble can change.";
     showSettingsStatus(none);
     announce(none);
@@ -31189,6 +31294,7 @@ async function loadSettings() {
 
 function showAllSettings() {
   showFnLock();
+  showLayoutKeys();
   showActuation();
   showDebounce();
   showSplitDebounce();
@@ -31590,6 +31696,7 @@ async function showSettingsHint() {
   const names = [];
   const layout = activeLayout();
   if (layout && fnLockKeys(layout).length) names.push('Fn lock');
+  if (layout && layoutSwitchKeys().length) names.push('Mac and Windows switch keys');
   if (await analogMatrixVersion()) names.push('actuation point');
   const info = await keychronInfo(CMD_KC_MISC);
   const ultra = isUltraFirmware();
@@ -31661,13 +31768,14 @@ async function readFnLockLayout(baseLayer, keys) {
 }
 
 function fnLockNowText(name, first) {
-  if (first === 'f')     return `On the ${name} layout, the top row types F1 to F12, and Fn plus a key gives its media key.`;
-  if (first === 'media') return `On the ${name} layout, the top row types its media keys, and Fn plus a key gives F1 to F12.`;
-  return `On the ${name} layout, some top-row keys type their F key first and some their media key.`;
+  if (first === 'f')     return `On the ${name} layout, the top row types F1 to F12, and Fn plus a key controls brightness, volume and media.`;
+  if (first === 'media') return `On the ${name} layout, the top row controls brightness, volume and media, and Fn plus a key gives F1 to F12.`;
+  return `On the ${name} layout, some top-row keys type their F key without Fn and some control brightness, volume or media.`;
 }
 
 const fnLockButtonText = (name, first) =>
-  (first === 'f' ? `Put Media Keys First on the ${name} Layout` : `Put F1 to F12 First on the ${name} Layout`);
+  (first === 'f' ? `Make Brightness, Volume and Media Work Without Fn on the ${name} Layout`
+                  : `Make F1 to F12 Work Without Fn on the ${name} Layout`);
 
 function showFnLock() {
   const lock = settingsState.fnLock;
@@ -31721,12 +31829,168 @@ async function toggleFnLock(os) {
     return;
   }
   let text = toF
-    ? `Done. On the ${name} layout, the top row now types F1 to F12. Hold Fn for its media keys.`
-    : `Done. On the ${name} layout, the top row now types its media keys. Hold Fn for F1 to F12.`;
+    ? `Done. On the ${name} layout, the top row now types F1 to F12. Hold Fn for brightness, volume and media.`
+    : `Done. On the ${name} layout, the top row now controls brightness, volume and media. Hold Fn for F1 to F12.`;
   if ((currentOSMode === 'mac' || currentOSMode === 'windows') && currentOSMode !== os) {
     text += ` Your keyboard's switch is set to ${FN_LOCK_OS_NAMES[currentOSMode]}, so this takes effect when you flip it to ${name}.`;
   }
   announce(text);
+}
+
+// - Layout keys -
+// Fn plus one letter sets the Mac layout and Fn plus another the Windows layout, with
+// the same code on both Fn layers so each key works from either layout. A letter is
+// offered only while both its Fn layers hold nothing (KC_TRNS) or a layout switch key,
+// so setting them up never replaces another Fn action.
+
+const LAYOUT_KEY_DEFAULTS = { mac: 'M', windows: 'P' };   // M for Mac, P for PC
+
+// { fnLayers, codes: { mac, windows }, letters }, each letter { key, codes } with its
+// code on each Fn layer; null when the board has no layout switch keys, fewer than two
+// free letters, or did not answer.
+async function readLayoutKeys() {
+  const layout = activeLayout();
+  const switchKeys = layoutSwitchKeys();
+  if (!layout || !switchKeys.length) return null;
+  const R = activeLayerRoles();
+  const fnLayers = [fnLayerFor(R.mac), fnLayerFor(R.win)];
+  const codes = Object.fromEntries(switchKeys.map(k => [k.os, k.code]));
+  const keys = layout.keys.filter(k => /^[A-Z]$/.test(k.label));
+  const maps = [];
+  for (const layer of fnLayers) {
+    const map = await readLayerMatrix(layer, keys);
+    if (!map) return null;
+    maps.push(map);
+  }
+  const allowed = new Set([KC_TRNS, codes.mac, codes.windows]);
+  const letters = keys
+    .map(key => ({ key, codes: maps.map(map => map.get(matrixPos(key))) }))
+    .filter(l => l.codes.every(code => allowed.has(code)))
+    .sort((a, b) => a.key.label.localeCompare(b.key.label));
+  return letters.length >= 2 ? { fnLayers, codes, letters } : null;
+}
+
+// The letter that switches to `os` from both layouts, or null.
+function layoutKeyFor(state, os) {
+  const letter = state.letters.find(l => l.codes.every(code => code === state.codes[os]));
+  return letter ? letter.key.label : null;
+}
+
+// Letters holding a layout switch key on either Fn layer, whole or not.
+function lettersHoldingLayoutKeys(state) {
+  return state.letters.filter(l => l.codes.some(code => code !== KC_TRNS));
+}
+
+function layoutKeysNowText(state) {
+  const mac = layoutKeyFor(state, 'mac');
+  const win = layoutKeyFor(state, 'windows');
+  if (mac && win) return `Fn plus ${mac} switches to Mac, and Fn plus ${win} to Windows.`;
+  if (mac) return `Fn plus ${mac} switches to Mac. No key switches to Windows.`;
+  if (win) return `Fn plus ${win} switches to Windows. No key switches to Mac.`;
+  return lettersHoldingLayoutKeys(state).length
+    ? 'Switch keys are set up on only one layout. Choose Switch Keys finishes them.'
+    : 'Not set up.';
+}
+
+function fillLayoutKeySelect(id, state, chosen) {
+  const select = $(id);
+  const labels = state.letters.map(l => l.key.label);
+  select.replaceChildren(...labels.map(label => new Option(label, label)));
+  select.value = labels.includes(chosen) ? chosen : labels[id === 'layout-key-mac' ? 0 : 1];
+}
+
+function showLayoutKeys() {
+  const state = settingsState.layoutKeys;
+  $('setting-layout-keys').hidden = !state;
+  if (!state) return;
+  $('layout-keys-now').textContent = layoutKeysNowText(state);
+  $('btn-remove-layout-keys').hidden = !lettersHoldingLayoutKeys(state).length;
+}
+
+function openLayoutKeysDialog() {
+  const state = settingsState && settingsState.layoutKeys;
+  if (!state) return;
+  for (const os of ['mac', 'windows']) {
+    fillLayoutKeySelect(`layout-key-${os}`, state, layoutKeyFor(state, os) || LAYOUT_KEY_DEFAULTS[os]);
+  }
+  $('layout-keys-error').textContent = '';
+  openDialog('layout-keys-dialog');
+}
+
+// The error is the Windows list's description, so moving focus there reads it once.
+function setUpLayoutKeys() {
+  const target = { mac: $('layout-key-mac').value, windows: $('layout-key-windows').value };
+  if (target.mac === target.windows) {
+    $('layout-keys-error').textContent =
+      `Choose two different letters. Fn plus ${target.mac} is chosen for both Mac and Windows.`;
+    playErrorBuzz();
+    $('layout-key-windows').focus();
+    return;
+  }
+  // Closing returns focus to Choose Switch Keys, which reads before the result.
+  closeDialog('layout-keys-dialog');
+  changeLayoutKeys($('btn-layout-keys'), target, ANNOUNCE_AFTER_FOCUS_MS);
+}
+
+function cancelLayoutKeysDialog() {
+  closeDialog('layout-keys-dialog');
+  announce('Switch keys not changed.', ANNOUNCE_AFTER_FOCUS_MS);
+}
+
+function removeLayoutKeys() {
+  changeLayoutKeys($('btn-remove-layout-keys'), { mac: null, windows: null });
+}
+
+// Writes the switch keys to the chosen letters on both Fn layers, and returns any other
+// letter holding one to its factory action. `target` is { mac, windows }, each a letter
+// or null.
+async function writeLayoutKeys(state, target) {
+  for (const letter of state.letters) {
+    const os = letter.key.label === target.mac ? 'mac'
+             : letter.key.label === target.windows ? 'windows' : null;
+    for (const [i, layer] of state.fnLayers.entries()) {
+      const now = letter.codes[i];
+      const want = os ? state.codes[os] : (now === KC_TRNS ? KC_TRNS : resetValueForLayer(layer, letter.key));
+      if (now !== want && !await writeKeyCodeOnLayer(layer, letter.key, want)) return false;
+    }
+  }
+  return true;
+}
+
+async function changeLayoutKeys(btn, target, announceDelay) {
+  const state = settingsState && settingsState.layoutKeys;
+  if (!state) return;
+  const device = hidDevice;
+  setButtonBusy(btn, true);
+  let wrote;
+  try { wrote = await writeLayoutKeys(state, target); } catch { wrote = false; }
+  const now = hidDevice === device ? await readLayoutKeys() : null;
+  setButtonBusy(btn, false);
+  if (hidDevice !== device || !settingsState) return;   // unplugged meanwhile, and disconnect has said so
+  // A failed read keeps the old state on show: hiding a button would drop its focus.
+  if (now) settingsState.layoutKeys = now;
+  showLayoutKeys();
+  refreshCurrentKeymap();
+
+  const wanted = [target.mac, target.windows].filter(Boolean).length;
+  const ok = wrote && !!now && layoutKeyFor(now, 'mac') === target.mac &&
+             layoutKeyFor(now, 'windows') === target.windows &&
+             lettersHoldingLayoutKeys(now).length === wanted;
+  playChirp(ok);
+  if (!ok) {
+    announce('Could not change every switch key. The keyboard did not accept them all. ' +
+      'Review Changes in Step 1 lists the keys that differ from factory.', announceDelay);
+    return;
+  }
+  if (!wanted) {
+    // Remove Switch Keys is hidden now that nothing is set up.
+    focusAfterUnbusy($('btn-layout-keys'));
+    announce('Done. The switch keys are removed. Only the switch on the back changes the layout now.',
+      ANNOUNCE_AFTER_FOCUS_MS);
+    return;
+  }
+  announce(`Done. From either layout, Fn plus ${target.mac} switches to Mac, and Fn plus ${target.windows} to Windows.`,
+    announceDelay);
 }
 
 // - Key depth test -
@@ -33784,7 +34048,7 @@ const BUTTON_ACTIONS = {
     disconnectFromUnsupported, disconnectKeyboard, executeResetAll, executeRestore,
     applyActuation, applyDebounce, applyPollingRate, applySleepTimes, applySplitDebounce,
     resetSettingsToUsual, cancelSettingsReset, confirmSettingsReset, cancelDebounceConfirm, confirmDebounce,
-    startDepthTest,
+    startDepthTest, openLayoutKeysDialog, setUpLayoutKeys, cancelLayoutKeysDialog, removeLayoutKeys,
     getStartedFromWelcome, goToHelp, openChangedKeys, openWriteTargetDialog,
     reportUnknownKeyboard, reportUntestedKeyboard, resetAllChanged, resetChoiceCancel, resetSelectedKeyToDefault,
     restoreSettingsPrompt, saveStepEditor, saveWriteTargetDialog, selectDisableAction,
@@ -33915,6 +34179,7 @@ function bindFormControls() {
   bindDialogCancel('restore-confirm',    cancelRestore);
   bindDialogCancel('wt-dialog',          cancelWriteTargetDialog);
   bindDialogCancel('debounce-confirm',   cancelDebounceConfirm);
+  bindDialogCancel('layout-keys-dialog', cancelLayoutKeysDialog);
   bindDialogCancel('settings-reset-confirm', cancelSettingsReset);
 
   document.addEventListener('click', busyButtonClickGuard, true);
