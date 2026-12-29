@@ -16,6 +16,7 @@
 import { appTables, firmwareBoard, viaBoards, compareViaWithFirmware, keyNaming, unreadableFiles, hex } from './keyboard-sources.mjs';
 import { ultraBoards, ultraLayout, launcherViaDefinitions } from './zmk-source.mjs';
 import { bproBoards, bproLayout, LAUNCHER as BPRO_LAUNCHER } from './zmk-firmware.mjs';
+import { launcherBoards } from './zmk-launcher.mjs';
 
 // Boards whose verdict is understood and accepted, by product ID. A board here that
 // gets any other verdict fails the run, so the entry is revisited.
@@ -85,17 +86,20 @@ function recordVerdict(r, vias, viaAgrees) {
 // and that against Keychron's VIA definitions, which leave out the knob press.
 // - Ultra 8K: zmk-source.mjs reads layout and factory layers from the source.
 // - B Pro: zmk-firmware.mjs reads them from the shipped firmware, at the source's positions.
+// - B11 Pro: zmk-launcher.mjs reads them from the shipped firmware, positions included.
 const ultra = new Map(ultraBoards().map(b => [b.pid, b]));
 const bpro = bproBoards();
+const launcher = new Map(launcherBoards().map(b => [b.pid, b]));
 const ZMK = {
   'zmk-ultra': { boards: ultra, layoutOf: ultraLayout, via: launcherViaDefinitions(), branch: 'rtl8762g app/boards/shields' },
+  'zmk-launcher': { boards: launcher, layoutOf: ultraLayout, via: new Map([...launcher].map(([pid, b]) => [pid, b.via ? [b.via] : []])) },
   zmk: { boards: bpro, layoutOf: bproLayout, via: launcherViaDefinitions(BPRO_LAUNCHER), branch: 'keychron_bpro app/boards/shields/keychron' },
 };
 function checkZmk(r, pid, layout, firmware) {
   const { boards, layoutOf, via, branch } = ZMK[firmware];
   const b = boards.get(pid);
   if (!b || b.error) { r.verdict = b ? b.error : 'NOT IN THE ZMK SOURCE'; return; }
-  r.source = `Keychron/zmk ${branch}/${b.shield}${b.file ? `, firmware ${b.file}` : ''}`;
+  r.source = [branch && `Keychron/zmk ${branch}/${b.shield}`, b.file && `firmware ${b.file}`].filter(Boolean).join(', ');
   const want = layoutOf(b, tables);
   if (layout.rows !== want.rows || layout.cols !== want.cols) {
     r.problems.push(`matrix is ${layout.rows}x${layout.cols} in the app, ${want.rows}x${want.cols} in the firmware`);
@@ -114,6 +118,8 @@ function checkZmk(r, pid, layout, firmware) {
   else if (JSON.stringify(model.layers) !== JSON.stringify(b.layers) ||
     JSON.stringify(model.encoders) !== JSON.stringify(b.encoders ?? b.layers.map(() => []))) {
     r.notes.push('factory dataset differs from the source');
+  } else if (model.roles && JSON.stringify(model.roles) !== JSON.stringify(b.roles)) {
+    r.problems.push(`layer roles are ${JSON.stringify(model.roles)} in the app, ${JSON.stringify(b.roles)} in the firmware`);
   }
   const vias = via.get(pid) || [];
   const fw = new Set(want.keys.filter(k => !k.isEncoder).map(k => `${k.row},${k.col}`));

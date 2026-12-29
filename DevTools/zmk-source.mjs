@@ -214,7 +214,7 @@ function caseTable(source, dev, defs, values) {
 
 // Everything the translation needs for one set of board options. Built once per set.
 const translators = new Map();
-function translator(options) {
+export function translator(options) {
   const key = [...options].sort().join(' ');
   if (!translators.has(key)) translators.set(key, buildTranslator(options, zmkDefines()));
   return translators.get(key);
@@ -254,7 +254,7 @@ function modToLauncher(mods) {
 
 // One key binding's code, as generate_launcher_keymaps sets it. Behaviors are matched by
 // memcmp on the start of the node name, in its order; anything unmatched is KC_NO.
-function keyCode(b, T) {
+export function keyCode(b, T) {
   const { v } = T;
   const is = (prefix, n = prefix.length) => b.dev.startsWith(prefix.slice(0, n));
   if (is('key_press', 9)) {
@@ -320,25 +320,28 @@ function knobCodes(binding, behaviors, defs, T, where) {
 }
 
 // ---- Boards ----
-// Which device layer does what, { mac, win, macFn, winFn }. The OS slide switch is the first
-// position of the switch row, bound on the Mac layer to &mo <Windows layer>, which is why
-// Keychron's "get default layer" reply (the highest active layer) gives the OS. Each base
-// layer's Fn key is the one momentary-layer key on it. A board with a second Fn layer per
-// OS does not fit KeyAble's layer model and is reported.
-function layerRoles(kmLayers, positions, switchRow, layers, T) {
+// Which device layer does what: { mac, win, macFn, winFn }, plus macFn2 and winFn2 on a
+// board with two Fn keys. The OS slide switch is the first position of the switch row,
+// bound on the Mac layer to &mo <Windows layer>, which is why Keychron's "get default
+// layer" reply (the highest active layer) gives the OS. Each base layer's Fn keys are the
+// momentary-layer keys on it, in transform order, so Fn is left of Fn2. Layers that do not
+// each have one of these jobs stop the board, since KeyAble could not say what they are for.
+export function layerRoles(kmLayers, positions, switchRow, layers, T) {
   const switchPos = positions.findIndex(([r, c]) => r === switchRow && c === 0);
   const sw = switchPos >= 0 && kmLayers[0].keys[switchPos];
   if (!sw || !sw.dev.startsWith('momentary_layer')) throw new Error('no OS switch bound to a momentary layer on the Mac layer');
   const win = sw.p1;
-  const fnOf = l => {
-    const targets = new Set(Object.values(layers[l] || {})
-      .filter(c => (c & ~0x1F) === T.v.QK_MOMENTARY).map(c => c & 0x1F));
-    if (targets.size !== 1) throw new Error(`layer ${l} has ${targets.size} Fn layers, not 1`);
-    return [...targets][0];
-  };
-  const roles = { mac: 0, win, macFn: fnOf(0), winFn: fnOf(win) };
-  if (new Set(Object.values(roles)).size !== 4 || layers.length !== 4) {
-    throw new Error(`layers do not fit Mac, Mac Fn, Windows, Windows Fn (${layers.length} layers, ${JSON.stringify(roles)})`);
+  const fnOf = l => [...new Set(Object.values(layers[l] || {})
+    .filter(c => (c & ~0x1F) === T.v.QK_MOMENTARY).map(c => c & 0x1F))];
+  const [macFns, winFns] = [fnOf(0), fnOf(win)];
+  if (macFns.length !== winFns.length || macFns.length < 1 || macFns.length > 2) {
+    throw new Error(`the Mac layer has ${macFns.length} Fn layers and the Windows layer ${winFns.length}, not 1 or 2 each`);
+  }
+  const roles = { mac: 0, win, macFn: macFns[0], winFn: winFns[0] };
+  if (macFns.length === 2) Object.assign(roles, { macFn2: macFns[1], winFn2: winFns[1] });
+  const used = Object.values(roles);
+  if (new Set(used).size !== used.length || layers.length !== used.length) {
+    throw new Error(`layers do not each have one role (${layers.length} layers, ${JSON.stringify(roles)})`);
   }
   return roles;
 }

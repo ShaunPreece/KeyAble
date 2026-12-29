@@ -42,7 +42,8 @@ browser; nothing is sent anywhere over the internet.
 - Change what a key does: another key, a keyboard shortcut, a media control,
   a system action (such as Lock Screen or Copilot), a macro, or nothing.
 - Change the knob's press and turn actions, on models that have one.
-- Set a separate action for a key held with Fn, so a key can do two jobs.
+- Set a separate action for a key held with Fn, so a key can do two jobs, or three
+  on a keyboard with a second Fn key.
 - Fn Lock: swap the top row between F1 to F12 and brightness, volume and
   media, on the Mac or Windows layout, so either works without holding Fn.
 - Switch keys: Fn plus a letter switches between the Mac and Windows layouts,
@@ -63,7 +64,7 @@ browser; nothing is sent anywhere over the internet.
 ## Supported keyboards
 
 <!-- BEGIN GENERATED SUPPORTED KEYBOARDS: DevTools/supported-keyboards.mjs write -->
-109 Keychron models across the Q, V, K, S, C, and B series (280 variants once you count
+111 Keychron models across the Q, V, K, S, C, and B series (282 variants once you count
 each ANSI, ISO, knob, and backlight version separately). The full list is inside the app
 under Help, "Supported Keyboards".
 <!-- END GENERATED SUPPORTED KEYBOARDS -->
@@ -72,11 +73,13 @@ under Help, "Supported Keyboards".
   The others are built from Keychron's own firmware data.
 - The Ultra 8K models are built from Keychron's ZMK firmware source. The V6
   Ultra 8K ISO is the one tested on a real keyboard.
+- The B11 Pro is built from the firmware and layout Keychron Launcher downloads
+  for it, and has not been tested on a real keyboard.
 - The HE (Hall Effect) models work like any other, and KeyAble sets their
   actuation point. Rapid trigger and their other settings still need Keychron's
   Launcher.
 - Not supported: JIS (Japanese) layouts, and a few HE and Ultra 8K models, such
-  as the Q0 HE and the V2 Ultra 8K.
+  as the Q0 HE and the HE 8K models.
 
 ## Reporting a problem
 

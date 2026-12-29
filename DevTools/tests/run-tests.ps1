@@ -1,5 +1,7 @@
 # Runs the browser tests inside a kill-on-close job object, so headless Edge and its
 # helper processes die with this script however it exits, then deletes the test profiles.
+# Runs every test file, or the ones named: npm test -- tests/second-fn.test.mjs
+param([Parameter(ValueFromRemainingArguments)][string[]]$Files = 'tests/*.test.mjs')
 $ErrorActionPreference = 'Stop'
 
 Add-Type -TypeDefinition @'
@@ -55,7 +57,7 @@ public static class KillOnCloseJob {
 $profiles = Join-Path $env:TEMP 'keyable-tests-profile*'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
-    node --test "tests/*.test.mjs"
+    node --test @Files
     $code = $LASTEXITCODE
 } finally {
     Pop-Location

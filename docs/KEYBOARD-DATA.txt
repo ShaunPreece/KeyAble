@@ -20,7 +20,8 @@ KeyAble holds two separate datasets, for two separate jobs.
   B. FACTORY DATASET (the true factory keycode of every key, per layer)
      Stored in the app as FACTORY_KEYMAPS, keyed by the keyboard's USB product
      ID (PID). For each model it holds every layer (usually Mac base, Mac Fn,
-     Windows base, Windows Fn; five on a few boards) as a map of "row,column"
+     Windows base, Windows Fn; one or two more on boards with a second Fn
+     key) as a map of "row,column"
      to numeric keycode, plus the encoder (knob) assignments. This is what lets
      "reset to factory" write the correct original value back to each layer,
      instead of guessing. Guessing from a key's label is wrong for the
@@ -105,6 +106,19 @@ Both datasets were derived from Keychron's own public, open sources:
     reports that key as Keychron's Cortana code and types Win+C, which opens
     Copilot. The dataset holds Cortana there for all 11 boards.
 
+  - The B11 Pro runs Keychron's ZMK firmware too, but neither ZMK branch has
+    it and Keychron's website has no firmware page for it. Its data comes
+    from the two files Keychron Launcher downloads for a board, found by its
+    vendor and product ID written as one decimal number (0x343407B0 is
+    875825072):
+      https://launcher.keychron.com/static/device/<number>/json/v3.json
+      https://launcher.keychron.com/vapi/v2/firmware/<number>
+    The first gives the matrix size and every key's position. The second
+    lists the firmware files, whose keymap has a behavior per key, as on the
+    B Pro. The firmware also holds a table from matrix position to key,
+    which must agree with the first file. DevTools/zmk-launcher.mjs reads
+    them, and translates each key as on the Ultra 8K boards.
+
   - Keychron's VIA JSON files (the same files the Keychron Launcher and VIA
     configurator load), from Keychron's fork (each board's via_json folder) and
     from https://github.com/the-via/keyboards (v3/keychron). These describe each
@@ -180,6 +194,10 @@ At a high level, adding a model is a data task, in this order:
      from the source instead of step 2:
        node DevTools/zmk-source.mjs entry <pid> <layoutId>
      and its KEYBOARD_DB entry carries firmware:'zmk-ultra'.
+     A ZMK board in neither branch may still be in Keychron Launcher:
+       node DevTools/zmk-launcher.mjs fetch <pid>
+       node DevTools/zmk-launcher.mjs entry <pid> <layoutId>
+     and its KEYBOARD_DB entry carries firmware:'zmk-launcher'.
 
   4. Build the factory keymaps of every keyboard and write them into the app:
        node DevTools/build-factory-dataset.mjs check
@@ -188,8 +206,8 @@ At a high level, adding a model is a data task, in this order:
      replaces the whole FACTORY_KEYMAPS table between its two GENERATED
      markers. For each keyboard with a layout, the build:
        - reads every layer block of its keymap.c (usually Mac base, Mac Fn,
-         Windows base, Windows Fn; a few boards have a fifth, in a different
-         order) and the knob map, places each key by the LAYOUT matrix order,
+         Windows base, Windows Fn; boards with a second Fn key have a fifth,
+         in a different order) and the knob map, places each key by the LAYOUT matrix order,
          and converts it to its numeric keycode. It stops on any token it
          cannot convert, and writes nothing.
        - lays the codes from the newest downloaded binary over the source's,
@@ -204,6 +222,10 @@ At a high level, adding a model is a data task, in this order:
        - for a ZMK board, takes the whole entry from its firmware, and lists
          any key the board has that the layout lacks.
        - for an Ultra 8K board, takes the whole entry from its ZMK source.
+         One with two Fn keys has six layers, since each layout has its own
+         Fn2 layer.
+       - for a board only Launcher has, takes the whole entry from the
+         firmware Launcher downloads.
      A board whose own source has the wrong key positions takes them from
      another board's source (POSITIONS_FROM in the build), and must then
      have its own binary.

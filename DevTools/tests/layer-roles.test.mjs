@@ -36,15 +36,36 @@ test("each base layer's Fn key reaches its own OS's Fn layer and not the other's
     if (r.fn2 !== undefined && ![r.mac, r.win, r.macFn, r.winFn].some(l => reaches(layers[l], r.fn2))) {
       problems.push(`${name}: no layer reaches Fn2 (${r.fn2})`);
     }
+    if (r.macFn2 === undefined) continue;
+    if (!reaches(layers[r.mac], r.macFn2)) problems.push(`${name}: Mac base does not reach Mac Fn2 (${r.macFn2})`);
+    if (!reaches(layers[r.win], r.winFn2)) problems.push(`${name}: Windows base does not reach Windows Fn2 (${r.winFn2})`);
+    if (reaches(layers[r.mac], r.winFn2))  problems.push(`${name}: Mac base reaches Windows Fn2 (${r.winFn2})`);
+    if (reaches(layers[r.win], r.macFn2))  problems.push(`${name}: Windows base reaches Mac Fn2 (${r.macFn2})`);
+  }
+  assert.deepEqual(problems, [], `\n${problems.join('\n')}`);
+});
+
+test('every layer in a factory keymap has exactly one role', () => {
+  const problems = [];
+  for (const { name, layers, roles } of boards) {
+    const used = Object.values(roles).sort((a, b) => a - b);
+    if (used.join() !== layers.map((_, l) => l).join()) problems.push(`${name}: ${layers.length} layers, roles ${JSON.stringify(roles)}`);
   }
   assert.deepEqual(problems, [], `\n${problems.join('\n')}`);
 });
 
 // The Windows base has the standard Left Win key (0xE3); the Mac base puts a Keychron
 // Option or Command key in the same place. A swapped pair of roles fails this.
+// The V2 Ultra has the same modifiers on both bases, so its Fn layers are the evidence:
+// Mission Control (0xC1) is on the Mac one and Task View (0x7E0E) on the Windows one.
 test('the Mac base holds a Keychron Mac modifier where the Windows base holds Left Win', () => {
   const problems = [];
   for (const { name, layers, roles: r } of boards) {
+    if (Object.keys(layers[r.mac]).every(pos => layers[r.mac][pos] === layers[r.win][pos] || (layers[r.mac][pos] & ~0x1F) === 0x5220)) {
+      const holds = (layer, code) => Object.values(layers[layer]).includes(code);
+      if (!holds(r.macFn, 0xC1) || !holds(r.winFn, 0x7E0E)) problems.push(`${name}: Fn layers do not tell Mac from Windows`);
+      continue;
+    }
     const winKeys = Object.keys(layers[r.win]).filter(pos => layers[r.win][pos] === 0xE3);
     if (!winKeys.some(pos => isKeychronKey(layers[r.mac][pos]))) {
       problems.push(`${name}: Mac base has no Keychron modifier at Left Win (${winKeys.join(' ') || 'none'})`);
