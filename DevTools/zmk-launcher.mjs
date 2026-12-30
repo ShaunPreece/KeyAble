@@ -16,7 +16,8 @@
 // - the strings the behavior names point at, which also give the load address.
 // The transform must have a key at exactly the definition's positions, so the firmware and
 // Launcher have to agree before anything is read. Bindings are translated as on the Ultra 8K
-// boards (zmk-source.mjs), whose ZMK branch uses the same behavior names and keycodes.
+// boards (zmk-source.mjs), whose ZMK branch uses the same behavior names and keycodes, with
+// the differences in launcherTranslator. A binding with no known keycode stops the board.
 //
 // Usage:
 //   node DevTools/zmk-launcher.mjs fetch <pid>
@@ -24,7 +25,7 @@
 //   node DevTools/zmk-launcher.mjs list
 //     every board downloaded, or why it cannot be decoded
 //   node DevTools/zmk-launcher.mjs show <pid>
-//     the decoded layers by matrix position, and the bindings with no keycode of their own
+//     the decoded layers by matrix position
 //   node DevTools/zmk-launcher.mjs entry <pid> <layoutId>
 //     prints a KEYCHRON_LAYOUTS entry for the board
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
@@ -104,13 +105,24 @@ export function findTransform(image, { rows, cols, positions }) {
   return found[0];
 }
 
-// One board, in the form zmkLayout takes, plus { name, file, encoders, via, unmapped }:
-// `via` is the definition as verify-keyboards.mjs compares it, and `unmapped` lists the
-// bindings the keyboard's translation has no keycode for.
+// The Ultra 8K translation with the two rules the B11 Pro's firmware adds to it:
+// - consumer 0x19E, the Mac screen lock, is MAC_SCRN_LOCK;
+// - user_custom 0xF000, the Windows key lock, is QK_MAGIC_TOGGLE_GUI.
+function launcherTranslator() {
+  const T = translator(new Set());
+  return {
+    ...T,
+    consumer:   new Map([...T.consumer, [0x19E, T.v.MAC_SCRN_LOCK]]),
+    userCustom: new Map([...T.userCustom, [0xF000, T.v.QK_MAGIC_TOGGLE_GUI]]),
+  };
+}
+
+// One board, in the form zmkLayout takes, plus { name, file, encoders, via }: `via` is the
+// definition as verify-keyboards.mjs compares it.
 export function decodeBoard(pid, definition, image, file) {
   if (!imagePids(image).includes(pid)) throw new Error(`${file} is not firmware for ${hex(pid)}`);
   const def = readDefinition(definition, pid);
-  const T = translator(new Set());
+  const T = launcherTranslator();
   const positions = findTransform(image, def);
   const bindings = findBindings(image);
   const count = positions.length;
@@ -124,8 +136,9 @@ export function decodeBoard(pid, definition, image, file) {
     if (code === 0 && binding.dev !== 'none') unmapped.push(`layer ${l} (${k.row},${k.col}): ${binding.dev} 0x${binding.p1.toString(16)}`);
     return [`${k.row},${k.col}`, code];
   })));
+  if (unmapped.length) throw new Error(`no known keycode for ${unmapped.join('; ')}`);
   return {
-    pid, name: def.name, file, rows: def.rows, cols: def.cols, positions, keys, layers, unmapped, knob: null, options: [],
+    pid, name: def.name, file, rows: def.rows, cols: def.cols, positions, keys, layers, knob: null, options: [],
     encoders: layers.map(() => []),
     roles: layerRoles(kmLayers, positions, def.rows, layers, T),
     via: { source: `${LAUNCHER_URL}/static/device/${launcherId(pid)}/json/v3.json`, keys: def.positions, knobs: 0 },
@@ -191,7 +204,6 @@ function show(pid) {
   b.layers.forEach((layer, l) => {
     console.log(`layer ${l}: ` + Object.entries(layer).map(([pos, code]) => `${pos}=${hex(code)}`).join(' '));
   });
-  console.log(`no keycode: ${b.unmapped.join('; ') || 'none'}`);
 }
 
 function entry(pid, id) {

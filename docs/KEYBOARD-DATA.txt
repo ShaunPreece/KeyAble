@@ -117,7 +117,8 @@ Both datasets were derived from Keychron's own public, open sources:
     lists the firmware files, whose keymap has a behavior per key, as on the
     B Pro. The firmware also holds a table from matrix position to key,
     which must agree with the first file. DevTools/zmk-launcher.mjs reads
-    them, and translates each key as on the Ultra 8K boards.
+    them, and translates each key as on the Ultra 8K boards, plus two rules
+    found in the firmware itself: the Mac screen lock and the Windows key lock.
 
   - Keychron's VIA JSON files (the same files the Keychron Launcher and VIA
     configurator load), from Keychron's fork (each board's via_json folder) and
