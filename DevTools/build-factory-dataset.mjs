@@ -2,10 +2,12 @@
 // Builds FACTORY_KEYMAPS, the factory keymap of every keyboard KeyAble has a layout for,
 // and writes it into KeyAble.html between the two GENERATED FACTORY_KEYMAPS markers.
 //
-// Each entry comes from one of four places, best first:
+// Each entry comes from one of five places, best first:
 // - ZMK boards (the B6 Pro): their shipped .uf2 firmware (zmk-firmware.mjs).
 // - ZMK Ultra 8K boards: Keychron's ZMK source (zmk-source.mjs), translated as the keyboard
 //   translates it for VIA on first boot.
+// - ZMK boards that only Keychron Launcher has data for (the B11 Pro): the firmware and
+//   layout file it downloads (zmk-launcher.mjs).
 // - QMK boards with a downloaded binary: the shipped codes from the binary, at the
 //   positions the source gives (firmware-binaries.mjs). Keychron builds binaries from
 //   whatever commit it likes, so they can differ from the pinned source.
@@ -13,7 +15,8 @@
 //   product ID (keyboard-sources.mjs).
 //
 // Shape per PID:
-//   roles:    { mac, win, macFn, winFn, fn2 }, only when the layer order is not canonical
+//   roles:    { mac, win, macFn, winFn }, plus fn2 or macFn2 and winFn2 on a board with two
+//             Fn keys; only when the layer order is not canonical
 //   layers:   [ { "row,col": code, ... }, ... ], index = device layer
 //   encoders: [ [ { ccw, cw }, ... ], ... ],     index = device layer, then knob
 //
@@ -28,6 +31,7 @@ import { APP, appTables, firmwareSource, hex } from './keyboard-sources.mjs';
 import { shippedEntries } from './firmware-binaries.mjs';
 import { zmkEntries } from './zmk-firmware.mjs';
 import { ultraBoards } from './zmk-source.mjs';
+import { launcherBoards } from './zmk-launcher.mjs';
 import { factoryKeymap } from './factory-keymap-source.js';
 
 const BEGIN = '// BEGIN GENERATED FACTORY_KEYMAPS\n';
@@ -78,12 +82,15 @@ function buildEntries() {
     if (!fw) throw new Error(`${hex(pid)} ${KEYBOARD_DB[pid].name}: no ZMK firmware downloaded for it`);
     entries.set(pid, { roles: null, layers: fw.layers, encoders: fw.layers.map(() => []), file: fw.file });
   }
-  const ultra = new Map(ultraBoards().map(b => [b.pid, b]));
-  const canonical = r => r.mac === 0 && r.macFn === 1 && r.win === 2 && r.winFn === 3;
-  for (const pid of pids.filter(p => KEYBOARD_DB[p].firmware === 'zmk-ultra')) {
-    const b = ultra.get(pid);
-    if (!b || b.error) throw new Error(`${hex(pid)} ${KEYBOARD_DB[pid].name}: ${b ? b.error : 'not in the ZMK Ultra source'}`);
-    entries.set(pid, { roles: canonical(b.roles) ? null : b.roles, layers: b.layers, encoders: b.encoders });
+  const canonical = r => JSON.stringify([r.mac, r.macFn, r.win, r.winFn, r.macFn2]) === '[0,1,2,3,null]';
+  const decoded = {
+    'zmk-ultra':    new Map(ultraBoards().map(b => [b.pid, b])),
+    'zmk-launcher': new Map(launcherBoards().map(b => [b.pid, b])),
+  };
+  for (const pid of pids.filter(p => KEYBOARD_DB[p].firmware in decoded)) {
+    const b = decoded[KEYBOARD_DB[pid].firmware].get(pid);
+    if (!b || b.error) throw new Error(`${hex(pid)} ${KEYBOARD_DB[pid].name}: ${b ? b.error : 'no ZMK source or firmware for it'}`);
+    entries.set(pid, { roles: canonical(b.roles) ? null : b.roles, layers: b.layers, encoders: b.encoders, file: b.file });
   }
   return entries;
 }
@@ -103,9 +110,9 @@ function renderTable(entries) {
     '// DevTools/build-factory-dataset.mjs write. An entry marked "Shipped firmware" holds the\n' +
     '// codes from that Keychron firmware file; the others come from the firmware source.\n' +
     '// layers[layer]["row,col"] = 16-bit factory code, by DEVICE layer number. Canonical\n' +
-    '// 4-layer boards: Mac=0, MacFn=1, Win=2, WinFn=3. Others (5-layer V2 Max, K6 Pro and\n' +
-    '// wired V2) carry `roles` {mac,win,macFn,winFn,fn2} giving each layer\'s index; the app\n' +
-    '// uses the canonical map when `roles` is absent.\n' +
+    '// 4-layer boards: Mac=0, MacFn=1, Win=2, WinFn=3. Boards with a second Fn key carry\n' +
+    '// `roles` giving each layer\'s index: {mac,win,macFn,winFn} plus fn2, one layer both\n' +
+    '// layouts share, or macFn2 and winFn2. The app uses the canonical map without `roles`.\n' +
     'const FACTORY_KEYMAPS = {\n' +
     [...entries.keys()].sort((a, b) => a - b).map(pid => renderEntry(pid, entries.get(pid))).join('') +
     '};\n' + END;

@@ -190,7 +190,7 @@ test('Review Changes opened during the Step 2 read lists exactly the changed key
   await page.locator('#changed-keys-panel[open]').waitFor({ timeout: 30000 });
 
   const listed = await page.evaluate(() =>
-    changedKeysScan.rows.map(r => `${r.kind} ${r.key.label}: ${r.action}`).sort());
+    changedKeysScan.rows.map(r => `${["base", "fn", "fn2"][r.fn]} ${r.key.label}: ${r.action}`).sort());
   const expected = await page.evaluate(() => {
     const f = window.__fakeKeychron;
     const rows = [];

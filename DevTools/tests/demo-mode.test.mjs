@@ -166,7 +166,7 @@ test('Review Changes in demo finds base and Fn changes, and factory reset clears
   await page.keyboard.press('Alt+2');   // Review Changes scans the Step 2 key list
   const rows = () => page.evaluate(async () => {
     const scan = await scanChangedKeys();
-    return scan.rows.map(r => `${r.kind} ${r.key.label}: ${r.action}`).sort();
+    return scan.rows.map(r => `${["base", "fn", "fn2"][r.fn]} ${r.key.label}: ${r.action}`).sort();
   });
   assert.deepEqual(await rows(), [], 'a new demo keyboard is at its factory defaults');
 
@@ -703,7 +703,7 @@ const topRow = (page, os) => page.evaluate(async os => {
   const out = {};
   for (const label of ['F1', 'F2', 'F12']) {
     const key = activeLayout().keys.find(k => k.label === label);
-    out[label] = [await readKeyCodeOnLayer(base, key), await readKeyCodeOnLayer(fnLayerFor(base), key)];
+    out[label] = [await readKeyCodeOnLayer(base, key), await readKeyCodeOnLayer(fnLayerFor(base, 1), key)];
   }
   return out;
 }, os);
@@ -771,7 +771,7 @@ const fnCodes = (page, labels) => page.evaluate(async labels => {
   const out = {};
   for (const label of labels) {
     const key = activeLayout().keys.find(k => k.label === label);
-    out[label] = [await readKeyCodeOnLayer(fnLayerFor(R.mac), key), await readKeyCodeOnLayer(fnLayerFor(R.win), key)];
+    out[label] = [await readKeyCodeOnLayer(fnLayerFor(R.mac, 1), key), await readKeyCodeOnLayer(fnLayerFor(R.win, 1), key)];
   }
   return out;
 }, labels);

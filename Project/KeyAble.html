@@ -764,10 +764,11 @@
 </dialog>
 
 <!-- Reset-choice dialog. Shown by resetSelectedKeyToDefault ONLY when the
-     selected key has been changed on BOTH its normal (base) layer AND its Fn
-     layer, since we cannot then guess which the user means. Base-only and
-     Fn-only changes reset directly without this dialog. A real <dialog> so
-     focus is trapped and Escape cancels, matching the risky-key warning. -->
+     selected key has been changed on more than one of its normal (base), Fn and
+     Fn2 layers, since we cannot then guess which the user means. A single change
+     resets directly without this dialog. openResetChoiceDialog words it and shows
+     the buttons for the actions that changed. A real <dialog> so focus is trapped
+     and Escape cancels, matching the risky-key warning. -->
 <dialog id="reset-choice"
         class="choice-card"
         aria-labelledby="h-reset-choice"
@@ -775,9 +776,10 @@
   <h3 id="h-reset-choice" tabindex="-1">This key has two changes.</h3>
   <p id="reset-choice-desc" style="margin-bottom:.85rem"></p>
   <div class="btn-row" style="margin-top:0">
-    <button id="btn-reset-both" autofocus data-action="resetChoiceSelected" data-choice="both">Reset both actions</button>
-    <button id="btn-reset-base-only"   data-action="resetChoiceSelected" data-choice="base">Reset the normal action only</button>
-    <button id="btn-reset-fn-only"     data-action="resetChoiceSelected" data-choice="fn">Reset the Fn action only</button>
+    <button id="btn-reset-both" autofocus data-action="resetChoiceSelected" data-choice="all">Reset both actions</button>
+    <button id="btn-reset-base-only"   data-action="resetChoiceSelected" data-choice="0">Reset the normal action only</button>
+    <button id="btn-reset-fn-only"     data-action="resetChoiceSelected" data-choice="1">Reset the Fn action only</button>
+    <button id="btn-reset-fn2-only"    data-action="resetChoiceSelected" data-choice="2">Reset the Fn2 action only</button>
     <button id="btn-reset-choice-cancel" data-action="resetChoiceCancel">Cancel</button>
   </div>
 </dialog>
@@ -1218,7 +1220,7 @@
 
         <p id="step2-fn-note" style="margin-bottom:1rem">
           After you select a key, you will also be able to choose whether your
-          change applies to the key on its own, or only when you hold the Fn key.
+          change applies to the key on its own, or only when you hold an Fn key.
           That choice appears with your selected key.
         </p>
 
@@ -1331,18 +1333,35 @@
              hidden>
           <h3 id="h-key-selected" tabindex="-1">You have selected: </h3>
 
-          <!-- Fn-layer option. Lives here (Step 2) rather than Step 3 because to
+          <!-- Fn choice. Lives here (Step 2) rather than Step 3 because to
                the user it is part of WHICH thing they are changing: the key on
-               its own, or the Fn + key combination. Ticking it sends the action
-               to the paired Fn layer (resolved by fnLayerFor). Resets to off for
+               its own, or the Fn + key combination. It sends the action to the
+               matching Fn layer (resolved by fnLayerFor). Resets to off for
                each freshly chosen key (see confirmKeySelection). Orthogonal to
-               the OS-side radios, which stay in Step 3. -->
+               the OS-side radios, which stay in Step 3. syncFnChoice shows the
+               checkbox on a board with one Fn key and the radios on one with two. -->
           <div id="fn-layer-wrap" class="s3-fieldset" style="margin-top:1rem;margin-bottom:0">
-            <div class="checkbox-row">
-              <label class="checkbox-label"><input type="checkbox" id="use-fn-layer"
-                aria-describedby="use-fn-help"> Use with the Fn key (put this on the Fn layer)</label>
+            <div id="fn-one-key">
+              <div class="checkbox-row">
+                <label class="checkbox-label"><input type="checkbox" id="use-fn-layer"
+                  aria-describedby="use-fn-help"> Use with the Fn key (put this on the Fn layer)</label>
+              </div>
+              <p id="use-fn-help" class="hint">When ticked, your new action only happens while you hold Fn and press this key, for example Fn plus Home. The key keeps its normal action when Fn is not held. Leave this unticked to change what the key does on its own.</p>
             </div>
-            <p id="use-fn-help" class="hint">When ticked, your new action only happens while you hold Fn and press this key, for example Fn plus Home. The key keeps its normal action when Fn is not held. Leave this unticked to change what the key does on its own.</p>
+            <fieldset id="fn-two-keys" class="wt-options" style="margin-top:0" aria-describedby="fn-two-help" hidden>
+              <legend>When should your new action happen?</legend>
+              <p id="fn-two-help" class="hint">This keyboard has two Fn keys. Fn2 is the one further to the right.</p>
+              <div class="wt-option">
+                <label><input type="radio" name="fn-choice" value="0" id="fn-choice-none"> <span>When I press the key on its own</span></label>
+              </div>
+              <div class="wt-option">
+                <label><input type="radio" name="fn-choice" value="1" id="fn-choice-fn"> <span>When I hold Fn and press the key</span></label>
+              </div>
+              <div class="wt-option">
+                <label><input type="radio" name="fn-choice" value="2" id="fn-choice-fn2" aria-describedby="fn2-shared-note"> <span>When I hold Fn2 and press the key</span></label>
+              </div>
+              <p id="fn2-shared-note" class="hint" style="margin-top:.4rem;margin-bottom:0"></p>
+            </fieldset>
           </div>
 
           <div class="btn-row" style="margin-top:.75rem">
@@ -1775,7 +1794,19 @@
       <!-- Each release adds its version above the previous one. -->
       <div class="card">
         <h3 style="border-left:none;padding-left:0;margin-bottom:.6rem">What's New.</h3>
-        <h4 style="margin-top:.5rem">Version 1.8, 5th December 2026</h4>
+        <h4 style="margin-top:.5rem">Version 1.9, 30th December 2026</h4>
+        <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
+          <li>Keyboards with two Fn keys: Step 2 now asks whether your new action happens on the
+            key alone, with Fn, or with Fn2. Resets and Review Changes include Fn2 too. This
+            works on every supported keyboard with a second Fn key, such as the Q2, V2 and K6
+            Pro.</li>
+          <li>Two more keyboards: the B11 Pro and the V2 Ultra 8K, both ANSI. Thanks to Demassy,
+            whose report led to both. Neither has been tested on a real keyboard yet, so please
+            tell us how yours goes.</li>
+          <li>Fixed: Reset This Key did nothing when "Use with the Fn key" was ticked. It now
+            resets what the key does with Fn, and leaves the key itself alone.</li>
+        </ul>
+        <h4 style="margin-top:1rem">Version 1.8, 5th December 2026</h4>
         <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
           <li>Switch between Mac and Windows from the keyboard: in Keyboard Settings, Choose
             Switch Keys sets Fn plus one letter for Mac and Fn plus another for Windows, M and P
@@ -1867,7 +1898,7 @@
         <h3 style="border-left:none;padding-left:0;margin-bottom:.6rem">Supported Keyboards.</h3>
         <!-- BEGIN GENERATED SUPPORTED KEYBOARDS: DevTools/supported-keyboards.mjs write -->
         <p>
-          KeyAble works with 109 Keychron models. Each is supported in its ANSI (US) and ISO
+          KeyAble works with 111 Keychron models. Each is supported in its ANSI (US) and ISO
           (UK and European) layout, with or without the rotary knob where the model has one,
           except where noted. Japanese JIS layouts are not supported yet.
         </p>
@@ -1886,11 +1917,12 @@
         </ul>
         <h4 style="margin-top:1rem">V series</h4>
         <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
-          <li>V1</li><li>V1 Max</li><li>V1 Ultra 8K</li><li>V2</li><li>V2 Max</li><li>V3</li>
-          <li>V3 Max</li><li>V3 Ultra 8K</li><li>V4</li><li>V4 Max (ANSI only)</li><li>V5</li>
-          <li>V5 Max</li><li>V5 Ultra 8K</li><li>V6</li><li>V6 Max</li><li>V6 Ultra 8K</li>
-          <li>V7</li><li>V8</li><li>V8 Max (ANSI only)</li><li>V10</li>
-          <li>V10 Max (ANSI only)</li><li>V10 Ultra 8K (ANSI only)</li>
+          <li>V1</li><li>V1 Max</li><li>V1 Ultra 8K</li><li>V2</li><li>V2 Max</li>
+          <li>V2 Ultra 8K (ANSI only)</li><li>V3</li><li>V3 Max</li><li>V3 Ultra 8K</li>
+          <li>V4</li><li>V4 Max (ANSI only)</li><li>V5</li><li>V5 Max</li><li>V5 Ultra 8K</li>
+          <li>V6</li><li>V6 Max</li><li>V6 Ultra 8K</li><li>V7</li><li>V8</li>
+          <li>V8 Max (ANSI only)</li><li>V10</li><li>V10 Max (ANSI only)</li>
+          <li>V10 Ultra 8K (ANSI only)</li>
         </ul>
         <h4 style="margin-top:1rem">K series</h4>
         <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
@@ -1916,7 +1948,7 @@
         </ul>
         <h4 style="margin-top:1rem">B series</h4>
         <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
-          <li>B1 Pro</li><li>B6 Pro</li>
+          <li>B1 Pro</li><li>B6 Pro</li><li>B11 Pro (ANSI only)</li>
         </ul>
         <p style="margin-top:.85rem">
           We have tested the B6 Pro ISO, Q6 Max ISO, V5 Max ISO, V6 Max ISO and V6 Ultra 8K
@@ -1932,8 +1964,8 @@
           settings still need Keychron's Launcher.
         </p>
         <p>
-          Not supported: the HE and Ultra 8K models not listed here, such as the Q0 HE, the HE
-          8K models and the V2 Ultra 8K. See "Does KeyAble work with HE or Ultra 8K keyboards?"
+          Not supported: the HE and Ultra 8K models not listed here, such as the Q0 HE and
+          the HE 8K models. See "Does KeyAble work with HE or Ultra 8K keyboards?"
           in Frequently Asked Questions.
         </p>
       </div>
@@ -1945,8 +1977,6 @@
           Keychron's own Launcher app can do a few things that KeyAble cannot do yet:
         </p>
         <ul style="margin:.3rem 0 0 1.25rem;padding:0;line-height:1.55">
-          <li>Change keys on layers other than the Mac or Windows layer and its Fn layer, for
-            example the Fn2 layer.</li>
           <li>Assign keys that switch between layers, other than the Mac and Windows layouts,
             which the System Key tab has.</li>
           <li>Keys that hold several modifiers at once, such as Hyper (Ctrl, Shift, Alt and
@@ -1961,8 +1991,8 @@
             8K keyboards' polling rate, such as the polling rate of other keyboards.</li>
           <li>Settings of HE (Hall Effect) keyboards other than one actuation point for every
             key, such as rapid trigger and an actuation point for each key.</li>
-          <li>The HE and Ultra 8K keyboards not in Supported Keyboards, such as the Q0 HE, the HE
-            8K models and the V2 Ultra 8K.</li>
+          <li>The HE and Ultra 8K keyboards not in Supported Keyboards, such as the Q0 HE and
+            the HE 8K models.</li>
         </ul>
         <p style="margin-top:.85rem">
           The audio and music mode keys are left out on purpose: they need a speaker in the
@@ -2007,7 +2037,7 @@
           uses, so they connect like any other model. Supported Keyboards lists them. The V6
           Ultra 8K ISO has been tested on a real keyboard; for any other, please tell us how
           yours goes. A few are not
-          supported yet, such as the V2 Ultra 8K, which has two Fn layers for each system.
+          supported yet.
         </p>
         <p>
           The HE (Hall Effect) models in Supported Keyboards work like any other: remapping,
@@ -2108,7 +2138,7 @@
         <h4 style="margin-top:1.25rem">Can I undo a change?</h4>
         <p>
           Yes, in several ways. In Step 2, Reset This Key To Default Action puts a single key
-          back, including its Fn action. In Step 1, Review Changes on This Keyboard lists every key
+          back, including what it does with Fn or Fn2. In Step 1, Review Changes on This Keyboard lists every key
           you have changed on the current layout and lets you reset any of them, and Reset Keyboard
           to Default Settings resets everything. Before making big changes you can also save your
           setup to a file from Step 1, then restore it later if you change your mind.
@@ -2154,7 +2184,7 @@
 
         <h4 style="margin-top:1.25rem">What does "Use with the Fn key" do?</h4>
         <p>
-          In Step 2, once you have selected a key, there is a checkbox called "Use with the Fn key". Leave it unticked and your
+          On a keyboard with one Fn key, Step 2 has a checkbox called "Use with the Fn key" once you have selected a key. Leave it unticked and your
           new action replaces what the key does on its own. Tick it and the action instead happens
           only when you hold Fn and press that key, for example Fn plus Home. This is handy when you
           have run out of spare keys: the key keeps its normal job, and the Fn combination gets the
@@ -2163,6 +2193,21 @@
           key, so tick it again whenever you want the next change to land on the Fn layer. To undo an
           Fn action, select the key in Step 2 and use Reset This Key To Default Action; if both its
           normal and its Fn action have changed, you are asked which to reset.
+        </p>
+
+        <h4 style="margin-top:1.25rem">What if my keyboard has two Fn keys?</h4>
+        <p>
+          Some small keyboards, such as the 65% models, have a second Fn key called Fn2, the one
+          further to the right. On those, Step 2 has three choices instead of the checkbox: your new
+          action can happen when you press the key on its own, when you hold Fn, or when you hold Fn2.
+          On most of these keyboards the Mac and Windows layouts share one set of Fn2 actions, so
+          changing one changes it on both layouts, and KeyAble tells you when that is so.
+        </p>
+        <p>
+          Like the checkbox, the choice applies to one change at a time. To undo an Fn or Fn2 action,
+          select the key in Step 2 and use Reset This Key To Default Action; if the key has more than
+          one change, you are asked which to reset. Review Changes on This Keyboard lists Fn2 changes
+          too.
         </p>
 
         <h4 style="margin-top:1.25rem">Can I make a key type a word, a phrase, or a sequence?</h4>
@@ -7901,6 +7946,81 @@ const KEYCHRON_LAYOUTS = {
     ],
   },
 
+  // Keychron B11 Pro ANSI. Generated by DevTools/zmk-launcher.mjs: positions from the matrix transform
+  // in b11pro_v1.0.0_ansi_202509241023_ota_1.bin, which Keychron Launcher's
+  // definition of the board agrees with; names from the factory keymap in the same file.
+  'b11_ansi': {
+    rows: 8,
+    cols: 15,
+    keys: [
+      { label: 'Escape', row: 6, col: 1 },
+      { label: '1', row: 7, col: 1 },
+      { label: '2', row: 7, col: 2 },
+      { label: '3', row: 7, col: 3 },
+      { label: '4', row: 7, col: 4 },
+      { label: '5', row: 6, col: 4 },
+      { label: '6', row: 6, col: 5 },
+      { label: '7', row: 7, col: 5 },
+      { label: '8', row: 7, col: 6 },
+      { label: '9', row: 7, col: 7 },
+      { label: '0', row: 7, col: 8 },
+      { label: 'Minus', row: 6, col: 8 },
+      { label: 'Equals', row: 6, col: 6 },
+      { label: 'Backspace', row: 1, col: 10 },
+      { label: 'Tab', row: 1, col: 1 },
+      { label: 'Q', row: 0, col: 1 },
+      { label: 'W', row: 0, col: 2 },
+      { label: 'E', row: 0, col: 3 },
+      { label: 'R', row: 0, col: 4 },
+      { label: 'T', row: 1, col: 4 },
+      { label: 'Y', row: 1, col: 5 },
+      { label: 'U', row: 0, col: 5 },
+      { label: 'I', row: 0, col: 6 },
+      { label: 'O', row: 0, col: 7 },
+      { label: 'P', row: 0, col: 8 },
+      { label: 'Left Bracket', row: 1, col: 8 },
+      { label: 'Right Bracket', row: 1, col: 6 },
+      { label: 'Backslash', row: 2, col: 10 },
+      { label: 'Caps Lock', row: 1, col: 2 },
+      { label: 'A', row: 2, col: 1 },
+      { label: 'S', row: 2, col: 2 },
+      { label: 'D', row: 2, col: 3 },
+      { label: 'F', row: 2, col: 4 },
+      { label: 'G', row: 3, col: 4 },
+      { label: 'H', row: 3, col: 5 },
+      { label: 'J', row: 2, col: 5 },
+      { label: 'K', row: 2, col: 6 },
+      { label: 'L', row: 2, col: 7 },
+      { label: 'Semicolon', row: 2, col: 8 },
+      { label: 'Quote', row: 3, col: 8 },
+      { label: 'Enter', row: 4, col: 10 },
+      { label: 'Left Shift', row: 1, col: 13 },
+      { label: 'Z', row: 4, col: 1 },
+      { label: 'X', row: 4, col: 2 },
+      { label: 'C', row: 4, col: 3 },
+      { label: 'V', row: 4, col: 4 },
+      { label: 'B', row: 5, col: 4 },
+      { label: 'N', row: 5, col: 5 },
+      { label: 'M', row: 4, col: 5 },
+      { label: 'Comma', row: 4, col: 6 },
+      { label: 'Period', row: 4, col: 7 },
+      { label: 'Slash', row: 5, col: 8 },
+      { label: 'Right Shift', row: 2, col: 13 },
+      { label: 'Up Arrow', row: 3, col: 12 },
+      { label: 'Left Control', row: 6, col: 0 },
+      { label: 'Fn', row: 4, col: 8 },
+      { label: 'Left Win/Cmd', row: 1, col: 14 },
+      { label: 'Left Alt', row: 3, col: 9 },
+      { label: 'Space (left)', row: 3, col: 11 },
+      { label: 'Space (right)', row: 0, col: 9 },
+      { label: 'Right Alt', row: 5, col: 9 },
+      { label: 'Fn2', row: 4, col: 0 },
+      { label: 'Left Arrow', row: 5, col: 12 },
+      { label: 'Down Arrow', row: 5, col: 11 },
+      { label: 'Right Arrow', row: 7, col: 11 },
+    ],
+  },
+
 
   // Keychron Q1 ANSI. Generated by DevTools/layout-from-firmware.mjs from
   // qmk-mainline/keyboards/keychron/q1v1/ansi (LAYOUT_ansi_82); agrees with ansi.json.
@@ -11913,6 +12033,83 @@ const KEYCHRON_LAYOUTS = {
       { label: 'Left Arrow', row: 5, col: 13 },
       { label: 'Down Arrow', row: 5, col: 14 },
       { label: 'Right Arrow', row: 5, col: 15 },
+    ],
+  },
+
+  // Keychron V2 Ultra 8K (keychron_v2_ultra_ansi). Generated by DevTools/zmk-source.mjs from Keychron/zmk
+  // rtl8762g, app/boards/shields/keychron_v2_ultra_ansi: positions from the overlay's transform, names
+  // from the factory keymap. The switch row is outside the VIA matrix.
+  'v2_ultra_ansi': {
+    rows: 5,
+    cols: 16,
+    keys: [
+      { label: 'Escape', row: 0, col: 0 },
+      { label: '1', row: 0, col: 1 },
+      { label: '2', row: 0, col: 2 },
+      { label: '3', row: 0, col: 3 },
+      { label: '4', row: 0, col: 4 },
+      { label: '5', row: 0, col: 5 },
+      { label: '6', row: 0, col: 6 },
+      { label: '7', row: 0, col: 7 },
+      { label: '8', row: 0, col: 8 },
+      { label: '9', row: 0, col: 9 },
+      { label: '0', row: 0, col: 10 },
+      { label: 'Minus', row: 0, col: 11 },
+      { label: 'Equals', row: 0, col: 12 },
+      { label: 'Backspace', row: 0, col: 13 },
+      { label: 'Knob (press)', row: 0, col: 15, isEncoder: true },
+      { label: 'Tab', row: 1, col: 0 },
+      { label: 'Q', row: 1, col: 1 },
+      { label: 'W', row: 1, col: 2 },
+      { label: 'E', row: 1, col: 3 },
+      { label: 'R', row: 1, col: 4 },
+      { label: 'T', row: 1, col: 5 },
+      { label: 'Y', row: 1, col: 6 },
+      { label: 'U', row: 1, col: 7 },
+      { label: 'I', row: 1, col: 8 },
+      { label: 'O', row: 1, col: 9 },
+      { label: 'P', row: 1, col: 10 },
+      { label: 'Left Bracket', row: 1, col: 11 },
+      { label: 'Right Bracket', row: 1, col: 12 },
+      { label: 'Backslash', row: 1, col: 13 },
+      { label: 'Delete', row: 1, col: 15 },
+      { label: 'Caps Lock', row: 2, col: 0 },
+      { label: 'A', row: 2, col: 1 },
+      { label: 'S', row: 2, col: 2 },
+      { label: 'D', row: 2, col: 3 },
+      { label: 'F', row: 2, col: 4 },
+      { label: 'G', row: 2, col: 5 },
+      { label: 'H', row: 2, col: 6 },
+      { label: 'J', row: 2, col: 7 },
+      { label: 'K', row: 2, col: 8 },
+      { label: 'L', row: 2, col: 9 },
+      { label: 'Semicolon', row: 2, col: 10 },
+      { label: 'Quote', row: 2, col: 11 },
+      { label: 'Enter', row: 2, col: 12 },
+      { label: 'Home', row: 2, col: 15 },
+      { label: 'Left Shift', row: 3, col: 0 },
+      { label: 'Z', row: 3, col: 2 },
+      { label: 'X', row: 3, col: 3 },
+      { label: 'C', row: 3, col: 4 },
+      { label: 'V', row: 3, col: 5 },
+      { label: 'B', row: 3, col: 6 },
+      { label: 'N', row: 3, col: 7 },
+      { label: 'M', row: 3, col: 8 },
+      { label: 'Comma', row: 3, col: 9 },
+      { label: 'Period', row: 3, col: 10 },
+      { label: 'Slash', row: 3, col: 11 },
+      { label: 'Right Shift', row: 3, col: 12 },
+      { label: 'Up Arrow', row: 3, col: 14 },
+      { label: 'Left Control', row: 4, col: 0 },
+      { label: 'Left Win/Cmd', row: 4, col: 1 },
+      { label: 'Left Alt', row: 4, col: 2 },
+      { label: 'Space', row: 4, col: 6 },
+      { label: 'Right Alt', row: 4, col: 10 },
+      { label: 'Fn', row: 4, col: 11 },
+      { label: 'Fn2', row: 4, col: 12 },
+      { label: 'Left Arrow', row: 4, col: 13 },
+      { label: 'Down Arrow', row: 4, col: 14 },
+      { label: 'Right Arrow', row: 4, col: 15 },
     ],
   },
 
@@ -21803,7 +22000,7 @@ function viaProtocolFromReply(reply) {
 }
 
 function keycodesForBoard(entry, version) {
-  if (entry.firmware === 'zmk') return KEYCODES_ZMK;
+  if (entry.firmware === 'zmk' || entry.firmware === 'zmk-launcher') return KEYCODES_ZMK;
   if (entry.firmware === 'zmk-ultra') return KEYCODES_ZMK_ULTRA;
   if (version === null || version >= VIA_PROTOCOL_12) return KEYCODES_PROTOCOL_12;
   return version >= VIA_PROTOCOL_11 ? KEYCODES_PROTOCOL_11 : KEYCODES_PROTOCOL_9;
@@ -21816,17 +22013,17 @@ const REPORT_LEN       = 32;
 //   0 = MAC_BASE, 1 = MAC_FN, 2 = WIN_BASE, 3 = WIN_FN   (Fn = base + 1)
 // but the 5-layer boards (V2 Max, K6 Pro, wired V2) use a DIFFERENT order:
 //   0 = MAC_BASE, 1 = WIN_BASE, 2 = MAC_FN1, 3 = WIN_FN1, 4 = FN2 (shared)
-// so Windows base is layer 1, not 2. Writing a Windows remap to a hardcoded
-// layer 2 on those boards would corrupt the Mac Fn layer. Every layer is
+// and the 6-layer ones (V2 Ultra 8K, B11 Pro) have Windows base at 3. Writing a
+// Windows remap to a hardcoded layer 2 on either would corrupt a Mac Fn layer. Every layer is
 // therefore resolved through a per-model ROLE MAP instead of the fixed order.
 // The role map ships in FACTORY_KEYMAPS[pid].roles (derived from the firmware
-// enum); models without it fall back to the canonical 4-layer map below. FN2
-// is preserve-only: backup/restore round-trips it, but the remap/reset flow
-// never targets it (that is Advanced Mode territory).
+// enum); models without it fall back to the canonical 4-layer map below.
+// A board with a second Fn key also has `fn2`, the one layer that key opens from
+// both layouts, or `macFn2` and `winFn2` when each layout has its own.
 const DEFAULT_LAYER_ROLES = { mac: 0, macFn: 1, win: 2, winFn: 3 };
 
 // VIA id_dynamic_keymap_get_layer_count (0x11): reply[1] = number of layers.
-// Read once on connect and used to GATE the (source-derived) 5-layer role map:
+// Read once on connect and used to GATE the (source-derived) per-model role map:
 // we only apply it when the connected board actually reports that many layers,
 // so firmware drift falls back rather than blind-writing the wrong layer.
 const CMD_DYNAMIC_KEYMAP_GET_LAYER_COUNT = 0x11;
@@ -21834,7 +22031,7 @@ let deviceLayerCount = null;   // set on connect; null = unknown / not read
 
 // Keychron custom Raw HID command - returns the current default layer, which
 // the dip-switch callback sets to the Mac base (0) or the Windows base (the
-// role map's `win`: 2 on 4-layer boards, 1 on the 5-layer boards).
+// role map's `win`: 2 on 4-layer boards, 1 on 5-layer ones, 3 on 6-layer ones).
 const CMD_KC_GET_DEFAULT_LAYER = 0xA3;
 
 // The active model's layer role map. Uses the dataset's per-model roles ONLY
@@ -21852,15 +22049,34 @@ function activeLayerRoles() {
   return DEFAULT_LAYER_ROLES;
 }
 
-// The Fn layer that pairs with the Mac or Windows base layer, via the role map.
-// Never assume base + 1: on the 5-layer boards the Fn layer is elsewhere, so any
-// other layer throws rather than writing to a guessed one.
-function fnLayerFor(baseLayer) {
+// The layer that the board's Fn key (`fn` 1) or second Fn key (`fn` 2) opens from the
+// Mac or Windows base layer, via the role map. Never assume base + 1: on a 5-layer
+// board the Fn layer is elsewhere, so any other layer throws rather than writing to a
+// guessed one.
+function fnLayerFor(baseLayer, fn) {
   const R = activeLayerRoles();
-  if (baseLayer === R.mac) return R.macFn;
-  if (baseLayer === R.win) return R.winFn;
-  throw new Error(`Layer ${baseLayer} is not a Mac or Windows base layer.`);
+  const os = baseLayer === R.mac ? 'mac' : (baseLayer === R.win ? 'win' : null);
+  if (!os) throw new Error(`Layer ${baseLayer} is not a Mac or Windows base layer.`);
+  const layer = fn === 1 ? R[`${os}Fn`] : (R.fn2 ?? R[`${os}Fn2`]);
+  if (layer === undefined) throw new Error('This keyboard has no second Fn layer.');
+  return layer;
 }
+
+function hasSecondFn() {
+  const R = activeLayerRoles();
+  return R.fn2 !== undefined || R.macFn2 !== undefined;
+}
+
+// The ways a key can be pressed on this board: 0 on its own, 1 with Fn, 2 with Fn2.
+const fnChoices = () => (hasSecondFn() ? [0, 1, 2] : [0, 1]);
+
+// The layers a choice from fnChoices reaches from these base layers. The two layouts can
+// share an Fn2 layer, so each layer is listed once.
+const layersForFn = (baseLayers, fn) =>
+  (fn === 0 ? baseLayers : [...new Set(baseLayers.map(base => fnLayerFor(base, fn)))]);
+
+// True for an Fn2 layer that both the Mac and the Windows layout open.
+const isSharedLayer = layer => layer === activeLayerRoles().fn2;
 
 // Read the device's dynamic-keymap layer count (VIA 0x11), or null on failure.
 async function detectLayerCount() {
@@ -22357,6 +22573,10 @@ const KEYBOARD_DB = {
   0x0712: { name:'Keychron B1 Pro ISO',          series:'B', size:'75%',  layoutId:'b1_iso', firmware:'zmk' },
   0x071A: { name:'Keychron B1 Pro 2025 ANSI',    series:'B', size:'75%',  layoutId:'b1_2025_ansi', firmware:'zmk' },
   0x071B: { name:'Keychron B1 Pro 2025 ISO',     series:'B', size:'75%',  layoutId:'b1_2025_iso', firmware:'zmk' },
+  // The B11 Pro runs Keychron's ZMK firmware too, but only Keychron Launcher has data for
+  // it (DevTools/zmk-launcher.mjs). Its own keys stop at 0x7E17, below where the B Pro and
+  // Ultra 8K numberings part.
+  0x07B0: { name:'Keychron B11 Pro ANSI',        series:'B', size:'Alice', layoutId:'b11_ansi', firmware:'zmk-launcher' },
   0x0761: { name:'Keychron B6 Pro ANSI',         series:'B', size:'100%', layoutId:'b6_ansi', firmware:'zmk' },
   0x0762: { name:'Keychron B6 Pro ISO',          series:'B', size:'100%', layoutId:'b6_iso', firmware:'zmk' },
   0x076B: { name:'Keychron B6 Pro 2025 ANSI',    series:'B', size:'100%', layoutId:'b6_2025_ansi', firmware:'zmk' },
@@ -22385,6 +22605,7 @@ const KEYBOARD_DB = {
   0x0CA0: { name:'Keychron V10 Ultra 8K ANSI Knob',   series:'V', size:'Alice', layoutId:'v10_ultra_ansi', firmware:'zmk-ultra' },
   0x0C10: { name:'Keychron V1 Ultra 8K ANSI Knob',    series:'V', size:'75%', layoutId:'v1_ultra_ansi', firmware:'zmk-ultra' },
   0x0C11: { name:'Keychron V1 Ultra 8K ISO Knob',     series:'V', size:'75%', layoutId:'v1_ultra_iso', firmware:'zmk-ultra' },
+  0x0C20: { name:'Keychron V2 Ultra 8K ANSI Knob',    series:'V', size:'65%', layoutId:'v2_ultra_ansi', firmware:'zmk-ultra' },
   0x0C30: { name:'Keychron V3 Ultra 8K ANSI Knob',    series:'V', size:'80%', layoutId:'v3_ultra_ansi', firmware:'zmk-ultra' },
   0x0C31: { name:'Keychron V3 Ultra 8K ISO Knob',     series:'V', size:'80%', layoutId:'v3_ultra_iso', firmware:'zmk-ultra' },
   0x0C50: { name:'Keychron V5 Ultra 8K ANSI Knob',    series:'V', size:'96%', layoutId:'v5_ultra_ansi', firmware:'zmk-ultra' },
@@ -22431,9 +22652,9 @@ const HARDWARE_TESTED_BOARDS = {
 // DevTools/build-factory-dataset.mjs write. An entry marked "Shipped firmware" holds the
 // codes from that Keychron firmware file; the others come from the firmware source.
 // layers[layer]["row,col"] = 16-bit factory code, by DEVICE layer number. Canonical
-// 4-layer boards: Mac=0, MacFn=1, Win=2, WinFn=3. Others (5-layer V2 Max, K6 Pro and
-// wired V2) carry `roles` {mac,win,macFn,winFn,fn2} giving each layer's index; the app
-// uses the canonical map when `roles` is absent.
+// 4-layer boards: Mac=0, MacFn=1, Win=2, WinFn=3. Boards with a second Fn key carry
+// `roles` giving each layer's index: {mac,win,macFn,winFn} plus fn2, one layer both
+// layouts share, or macFn2 and winFn2. The app uses the canonical map without `roles`.
 const FACTORY_KEYMAPS = {
   // Shipped firmware: q1_us_v1.10.hex
   0x0100: {
@@ -25030,6 +25251,26 @@ const FACTORY_KEYMAPS = {
       [],
     ],
   },
+  // Shipped firmware: b11pro_v1.0.0_ansi_202509241023_ota_1.bin
+  0x07B0: {
+    roles: {"mac":0,"win":3,"macFn":1,"winFn":4,"macFn2":2,"winFn2":5},
+    layers: [
+      {"6,1":41,"7,1":30,"7,2":31,"7,3":32,"7,4":33,"6,4":34,"6,5":35,"7,5":36,"7,6":37,"7,7":38,"7,8":39,"6,8":45,"6,6":46,"1,10":42,"1,1":43,"0,1":20,"0,2":26,"0,3":8,"0,4":21,"1,4":23,"1,5":28,"0,5":24,"0,6":12,"0,7":18,"0,8":19,"1,8":47,"1,6":48,"2,10":49,"1,2":57,"2,1":4,"2,2":22,"2,3":7,"2,4":9,"3,4":10,"3,5":11,"2,5":13,"2,6":14,"2,7":15,"2,8":51,"3,8":52,"4,10":40,"1,13":225,"4,1":29,"4,2":27,"4,3":6,"4,4":25,"5,4":5,"5,5":17,"4,5":16,"4,6":54,"4,7":55,"5,8":56,"2,13":229,"3,12":82,"6,0":224,"4,8":21025,"1,14":32263,"3,9":32265,"3,11":44,"0,9":44,"5,9":32266,"4,0":21026,"5,12":80,"5,11":81,"7,11":79},
+      {"6,1":53,"7,1":190,"7,2":189,"7,3":193,"7,4":194,"6,4":180,"6,5":32261,"7,5":172,"7,6":174,"7,7":171,"7,8":168,"6,8":170,"6,6":169,"1,10":1,"1,1":1,"0,1":32256,"0,2":32257,"0,3":32258,"0,4":32260,"1,4":1,"1,5":1,"0,5":1,"0,6":73,"0,7":1,"0,8":1,"1,8":1,"1,6":1,"2,10":32278,"1,2":1,"2,1":1,"2,2":1,"2,3":1,"2,4":1,"3,4":1,"3,5":1,"2,5":1,"2,6":1,"2,7":1,"2,8":1,"3,8":1,"4,10":1,"1,13":1,"4,1":1,"4,2":1,"4,3":1,"4,4":1,"5,4":32279,"5,5":1,"4,5":1,"4,6":1,"4,7":1,"5,8":1,"2,13":32269,"3,12":75,"6,0":1,"4,8":1,"1,14":1,"3,9":1,"3,11":1,"0,9":1,"5,9":228,"4,0":1,"5,12":74,"5,11":78,"7,11":77},
+      {"6,1":565,"7,1":58,"7,2":59,"7,3":60,"7,4":61,"6,4":62,"6,5":63,"7,5":64,"7,6":65,"7,7":66,"7,8":67,"6,8":68,"6,6":69,"1,10":1,"1,1":1,"0,1":32256,"0,2":32257,"0,3":32258,"0,4":32260,"1,4":1,"1,5":1,"0,5":1,"0,6":73,"0,7":1,"0,8":1,"1,8":1,"1,6":1,"2,10":32278,"1,2":1,"2,1":1,"2,2":1,"2,3":1,"2,4":1,"3,4":1,"3,5":1,"2,5":1,"2,6":1,"2,7":1,"2,8":1,"3,8":1,"4,10":1,"1,13":1,"4,1":1,"4,2":1,"4,3":1,"4,4":1,"5,4":32279,"5,5":1,"4,5":1,"4,6":1,"4,7":1,"5,8":1,"2,13":32269,"3,12":75,"6,0":1,"4,8":1,"1,14":1,"3,9":1,"3,11":1,"0,9":1,"5,9":228,"4,0":1,"5,12":74,"5,11":78,"7,11":77},
+      {"6,1":41,"7,1":30,"7,2":31,"7,3":32,"7,4":33,"6,4":34,"6,5":35,"7,5":36,"7,6":37,"7,7":38,"7,8":39,"6,8":45,"6,6":46,"1,10":42,"1,1":43,"0,1":20,"0,2":26,"0,3":8,"0,4":21,"1,4":23,"1,5":28,"0,5":24,"0,6":12,"0,7":18,"0,8":19,"1,8":47,"1,6":48,"2,10":49,"1,2":57,"2,1":4,"2,2":22,"2,3":7,"2,4":9,"3,4":10,"3,5":11,"2,5":13,"2,6":14,"2,7":15,"2,8":51,"3,8":52,"4,10":40,"1,13":225,"4,1":29,"4,2":27,"4,3":6,"4,4":25,"5,4":5,"5,5":17,"4,5":16,"4,6":54,"4,7":55,"5,8":56,"2,13":229,"3,12":82,"6,0":224,"4,8":21028,"1,14":227,"3,9":226,"3,11":44,"0,9":44,"5,9":230,"4,0":21029,"5,12":80,"5,11":81,"7,11":79},
+      {"6,1":53,"7,1":58,"7,2":59,"7,3":60,"7,4":61,"6,4":62,"6,5":63,"7,5":64,"7,6":65,"7,7":66,"7,8":67,"6,8":68,"6,6":69,"1,10":1,"1,1":1,"0,1":32256,"0,2":32257,"0,3":32258,"0,4":32260,"1,4":1,"1,5":1,"0,5":1,"0,6":73,"0,7":1,"0,8":1,"1,8":1,"1,6":1,"2,10":70,"1,2":1,"2,1":1,"2,2":1,"2,3":1,"2,4":1,"3,4":1,"3,5":1,"2,5":1,"2,6":1,"2,7":1,"2,8":1,"3,8":1,"4,10":1,"1,13":1,"4,1":1,"4,2":1,"4,3":1,"4,4":1,"5,4":32279,"5,5":1,"4,5":1,"4,6":1,"4,7":1,"5,8":1,"2,13":32276,"3,12":75,"6,0":1,"4,8":1,"1,14":28683,"3,9":1,"3,11":1,"0,9":1,"5,9":228,"4,0":1,"5,12":74,"5,11":78,"7,11":77},
+      {"6,1":565,"7,1":190,"7,2":189,"7,3":32270,"7,4":32273,"6,4":180,"6,5":32274,"7,5":172,"7,6":174,"7,7":171,"7,8":168,"6,8":170,"6,6":169,"1,10":1,"1,1":1,"0,1":32256,"0,2":32257,"0,3":32258,"0,4":32260,"1,4":1,"1,5":1,"0,5":1,"0,6":73,"0,7":1,"0,8":1,"1,8":1,"1,6":1,"2,10":70,"1,2":1,"2,1":1,"2,2":1,"2,3":1,"2,4":1,"3,4":1,"3,5":1,"2,5":1,"2,6":1,"2,7":1,"2,8":1,"3,8":1,"4,10":1,"1,13":1,"4,1":1,"4,2":1,"4,3":1,"4,4":1,"5,4":32279,"5,5":1,"4,5":1,"4,6":1,"4,7":1,"5,8":1,"2,13":32276,"3,12":75,"6,0":1,"4,8":1,"1,14":28683,"3,9":1,"3,11":1,"0,9":1,"5,9":228,"4,0":1,"5,12":74,"5,11":78,"7,11":77},
+    ],
+    encoders: [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+    ],
+  },
   // Shipped firmware: q1_max_ansi_encoder_v1.1.1_2504221453.bin
   0x0810: {
     layers: [
@@ -26290,6 +26531,25 @@ const FACTORY_KEYMAPS = {
       [{"ccw":30760,"cw":30759}],
     ],
   },
+  0x0C20: {
+    roles: {"mac":0,"win":3,"macFn":1,"winFn":4,"macFn2":2,"winFn2":5},
+    layers: [
+      {"0,0":41,"0,1":30,"0,2":31,"0,3":32,"0,4":33,"0,5":34,"0,6":35,"0,7":36,"0,8":37,"0,9":38,"0,10":39,"0,11":45,"0,12":46,"0,13":42,"0,15":168,"1,0":43,"1,1":20,"1,2":26,"1,3":8,"1,4":21,"1,5":23,"1,6":28,"1,7":24,"1,8":12,"1,9":18,"1,10":19,"1,11":47,"1,12":48,"1,13":49,"1,15":76,"2,0":57,"2,1":4,"2,2":22,"2,3":7,"2,4":9,"2,5":10,"2,6":11,"2,7":13,"2,8":14,"2,9":15,"2,10":51,"2,11":52,"2,12":40,"2,15":74,"3,0":225,"3,2":29,"3,3":27,"3,4":6,"3,5":25,"3,6":5,"3,7":17,"3,8":16,"3,9":54,"3,10":55,"3,11":56,"3,12":229,"3,14":82,"4,0":224,"4,1":227,"4,2":226,"4,6":44,"4,10":230,"4,11":21025,"4,12":21026,"4,13":80,"4,14":81,"4,15":79},
+      {"0,0":53,"0,1":190,"0,2":189,"0,3":193,"0,4":194,"0,5":30760,"0,6":30759,"0,7":172,"0,8":174,"0,9":171,"0,10":168,"0,11":170,"0,12":169,"0,13":1,"0,15":30752,"1,0":1,"1,1":32256,"1,2":32257,"1,3":32258,"1,4":32260,"1,5":1,"1,6":1,"1,7":1,"1,8":1,"1,9":1,"1,10":1,"1,11":1,"1,12":1,"1,13":1,"1,15":1,"2,0":30752,"2,1":30753,"2,2":30759,"2,3":30755,"2,4":30757,"2,5":30761,"2,6":1,"2,7":1,"2,8":1,"2,9":1,"2,10":1,"2,11":1,"2,12":1,"2,15":77,"3,0":1,"3,2":30754,"3,3":30760,"3,4":30756,"3,5":30758,"3,6":30762,"3,7":1,"3,8":1,"3,9":1,"3,10":1,"3,11":1,"3,12":1,"3,14":1,"4,0":1,"4,1":1,"4,2":1,"4,6":1,"4,10":1,"4,11":1,"4,12":1,"4,13":1,"4,14":1,"4,15":1},
+      {"0,0":0,"0,1":58,"0,2":59,"0,3":60,"0,4":61,"0,5":62,"0,6":63,"0,7":64,"0,8":65,"0,9":66,"0,10":67,"0,11":68,"0,12":69,"0,13":1,"0,15":1,"1,0":1,"1,1":1,"1,2":1,"1,3":1,"1,4":1,"1,5":1,"1,6":1,"1,7":1,"1,8":1,"1,9":1,"1,10":1,"1,11":1,"1,12":1,"1,13":1,"1,15":1,"2,0":1,"2,1":1,"2,2":1,"2,3":1,"2,4":1,"2,5":1,"2,6":1,"2,7":1,"2,8":1,"2,9":1,"2,10":1,"2,11":1,"2,12":1,"2,15":1,"3,0":1,"3,2":1,"3,3":1,"3,4":1,"3,5":1,"3,6":32279,"3,7":28691,"3,8":1,"3,9":1,"3,10":1,"3,11":1,"3,12":1,"3,14":1,"4,0":1,"4,1":1,"4,2":1,"4,6":1,"4,10":1,"4,11":1,"4,12":1,"4,13":1,"4,14":1,"4,15":1},
+      {"0,0":41,"0,1":30,"0,2":31,"0,3":32,"0,4":33,"0,5":34,"0,6":35,"0,7":36,"0,8":37,"0,9":38,"0,10":39,"0,11":45,"0,12":46,"0,13":42,"0,15":168,"1,0":43,"1,1":20,"1,2":26,"1,3":8,"1,4":21,"1,5":23,"1,6":28,"1,7":24,"1,8":12,"1,9":18,"1,10":19,"1,11":47,"1,12":48,"1,13":49,"1,15":76,"2,0":57,"2,1":4,"2,2":22,"2,3":7,"2,4":9,"2,5":10,"2,6":11,"2,7":13,"2,8":14,"2,9":15,"2,10":51,"2,11":52,"2,12":40,"2,15":74,"3,0":225,"3,2":29,"3,3":27,"3,4":6,"3,5":25,"3,6":5,"3,7":17,"3,8":16,"3,9":54,"3,10":55,"3,11":56,"3,12":229,"3,14":82,"4,0":224,"4,1":227,"4,2":226,"4,6":44,"4,10":230,"4,11":21028,"4,12":21029,"4,13":80,"4,14":81,"4,15":79},
+      {"0,0":53,"0,1":190,"0,2":189,"0,3":32270,"0,4":32273,"0,5":30760,"0,6":30759,"0,7":172,"0,8":174,"0,9":171,"0,10":168,"0,11":170,"0,12":169,"0,13":1,"0,15":30752,"1,0":1,"1,1":32256,"1,2":32257,"1,3":32258,"1,4":32260,"1,5":1,"1,6":1,"1,7":1,"1,8":1,"1,9":1,"1,10":1,"1,11":1,"1,12":1,"1,13":1,"1,15":1,"2,0":30752,"2,1":30753,"2,2":30759,"2,3":30755,"2,4":30757,"2,5":30761,"2,6":1,"2,7":1,"2,8":1,"2,9":1,"2,10":1,"2,11":1,"2,12":1,"2,15":77,"3,0":1,"3,2":30754,"3,3":30760,"3,4":30756,"3,5":30758,"3,6":30762,"3,7":1,"3,8":1,"3,9":1,"3,10":1,"3,11":1,"3,12":1,"3,14":1,"4,0":1,"4,1":1,"4,2":1,"4,6":1,"4,10":1,"4,11":1,"4,12":1,"4,13":1,"4,14":1,"4,15":1},
+      {"0,0":0,"0,1":58,"0,2":59,"0,3":60,"0,4":61,"0,5":62,"0,6":63,"0,7":64,"0,8":65,"0,9":66,"0,10":67,"0,11":68,"0,12":69,"0,13":1,"0,15":1,"1,0":1,"1,1":1,"1,2":1,"1,3":1,"1,4":1,"1,5":1,"1,6":1,"1,7":1,"1,8":1,"1,9":1,"1,10":1,"1,11":1,"1,12":1,"1,13":1,"1,15":1,"2,0":1,"2,1":1,"2,2":1,"2,3":1,"2,4":1,"2,5":1,"2,6":1,"2,7":1,"2,8":1,"2,9":1,"2,10":1,"2,11":1,"2,12":1,"2,15":1,"3,0":1,"3,2":1,"3,3":1,"3,4":1,"3,5":1,"3,6":32279,"3,7":28691,"3,8":1,"3,9":1,"3,10":1,"3,11":1,"3,12":1,"3,14":1,"4,0":1,"4,1":1,"4,2":1,"4,6":1,"4,10":1,"4,11":1,"4,12":1,"4,13":1,"4,14":1,"4,15":1},
+    ],
+    encoders: [
+      [{"ccw":170,"cw":169}],
+      [{"ccw":30760,"cw":30759}],
+      [{"ccw":30760,"cw":30759}],
+      [{"ccw":170,"cw":169}],
+      [{"ccw":30760,"cw":30759}],
+      [{"ccw":30760,"cw":30759}],
+    ],
+  },
   0x0C30: {
     layers: [
       {"0,0":41,"0,1":190,"0,2":189,"0,3":193,"0,4":194,"0,5":30760,"0,6":30759,"0,7":172,"0,8":174,"0,9":171,"0,10":168,"0,11":170,"0,12":169,"0,13":168,"0,14":32278,"0,15":32280,"0,16":30753,"1,0":53,"1,1":30,"1,2":31,"1,3":32,"1,4":33,"1,5":34,"1,6":35,"1,7":36,"1,8":37,"1,9":38,"1,10":39,"1,11":45,"1,12":46,"1,13":42,"1,14":73,"1,15":74,"1,16":75,"2,0":43,"2,1":20,"2,2":26,"2,3":8,"2,4":21,"2,5":23,"2,6":28,"2,7":24,"2,8":12,"2,9":18,"2,10":19,"2,11":47,"2,12":48,"2,13":49,"2,14":76,"2,15":77,"2,16":78,"3,0":57,"3,1":4,"3,2":22,"3,3":7,"3,4":9,"3,5":10,"3,6":11,"3,7":13,"3,8":14,"3,9":15,"3,10":51,"3,11":52,"3,12":40,"4,0":225,"4,2":29,"4,3":27,"4,4":6,"4,5":25,"4,6":5,"4,7":17,"4,8":16,"4,9":54,"4,10":55,"4,11":56,"4,12":229,"4,15":82,"5,0":224,"5,1":32263,"5,2":32265,"5,6":44,"5,10":32266,"5,11":32264,"5,12":21025,"5,13":228,"5,14":80,"5,15":81,"5,16":79},
@@ -27263,11 +27523,10 @@ function loadStep2() {
   captureLastKey        = null;
   lastEscTime           = 0;
   currentFilter         = 'all';
-  // Fn is per-remap: choosing a new key starts a fresh remap, so the Fn layer
-  // always begins off and the Step 2 key list always shows the base layer.
-  // The user re-ticks "Use with the Fn key" (in the Step 2 selected-key
-  // section) for each Fn remap.
-  useFnLayer            = false;
+  // Fn is per-remap: choosing a new key starts a fresh remap, so it always begins
+  // on the key itself and the Step 2 key list always shows the base layer. The
+  // user chooses Fn again (in the Step 2 selected-key section) for each Fn remap.
+  chosenFn              = 0;
 
   $('capture-box').hidden          = true;
   $('key-selected-section').hidden = true;
@@ -27374,7 +27633,7 @@ function optionTextFor(key, idx) {
   const keyLabel = fnDesc(key);
   // On the Fn layer an untouched key falls through to its base action, so the
   // "default" wording says so rather than the bare "Default".
-  const fallback = useFnLayer ? 'Falls through to base layer' : 'Default';
+  const fallback = chosenFn ? 'Falls through to base layer' : 'Default';
   const action   = currentKeymap.get(idx) || fallback;
   return `${keyLabel}. Current action: ${action}.`;
 }
@@ -27521,7 +27780,7 @@ async function readCurrentKeymap(token) {
   // Read the layer that matches the current view AND the Fn toggle, so the
   // "Current action" labels reflect exactly what will be edited.
   const layer = writeTargetLayers()[0];
-  const isFn  = useFnLayer;
+  const isFn  = chosenFn !== 0;
   const keys  = stepKeys;
   const codes = await readLayerKeys(layer, keys, { isCancelled: () => token !== keymapReadToken });
   if (!codes || token !== keymapReadToken) return result;
@@ -27739,9 +27998,9 @@ function confirmKeySelection(idx) {
   const key     = stepKeys[idx];
 
   // Fn is per-remap: a freshly chosen key starts a fresh remap, so the Fn
-  // option always begins off. Reset before deriving the label so the heading
-  // and reset button open on the base key, then sync the checkbox.
-  useFnLayer = false;
+  // choice always begins off. Reset before deriving the label so the heading
+  // and reset button open on the base key, then sync the controls.
+  chosenFn = 0;
   const keyDesc = fnDesc(key);
 
   confirmedKey = { ...key, idx };
@@ -27758,7 +28017,7 @@ function confirmKeySelection(idx) {
   const resetBtn = $('btn-reset-key');
   if (resetBtn) resetBtn.textContent = `Reset ${keyDesc} To Default Action`;
   $('key-selected-section').hidden = false;
-  initUseFnLayer();   // sync the Fn checkbox in this section to the reset state
+  syncFnChoice();   // the Fn controls in this section follow the reset state
 
   // Synchronous focus - must happen BEFORE any element holding current focus
   // (e.g. the capture-input) is hidden, otherwise focus drops to <body> and
@@ -27770,7 +28029,7 @@ function chooseADifferentKey() {
   confirmedKey = null;
   // Fn is per-remap; going back to the list ends this remap, so drop the Fn
   // choice and return the list labels to the base layer.
-  useFnLayer = false;
+  chosenFn = 0;
   refreshKeyListActionLabels();
   refreshCurrentKeymap();
   $('key-selected-section').hidden = true;
@@ -27879,16 +28138,17 @@ function confirmKeyWarning() {
 // on SEPARATE layers and are independent, so a key can be customised on one, the
 // other, or both. This orchestrator reads the board to find out which the user
 // has actually changed, then:
-//   - neither changed  -> nothing to do (announce "already default").
-//   - only base        -> reset the base layer(s).
-//   - only Fn          -> reset the Fn layer(s).
-//   - both changed     -> ask via the reset-choice dialog (we can't guess).
+//   - none changed      -> nothing to do (announce "already default").
+//   - one changed       -> reset that one.
+//   - several changed   -> ask via the reset-choice dialog (we can't guess).
+// With Fn or Fn2 chosen for the key, only that action is checked and reset, as the
+// button's name says.
 // The actual writes go through performKeyReset (same CMD_SET_KEY /
 // CMD_SET_ENCODER pipeline as applyRemap); the risky-key warning is skipped
 // because restoring a key to its original action is the safe direction.
 function isFnLayerNum(layer) {
   const R = activeLayerRoles();
-  return layer === R.macFn || layer === R.winFn;   // FN2 is not a per-OS Fn layer
+  return [R.macFn, R.winFn, R.fn2, R.macFn2, R.winFn2].includes(layer);
 }
 
 // The value a reset should WRITE for `key` on `layer`: the true per-model
@@ -28053,31 +28313,34 @@ async function resetSelectedKeyToDefault() {
     announce('No key selected. Please select a key first.');
     return;
   }
-  const keyDesc    = keyDescription(confirmedKey);   // plain name; Fn is off in Step 2
-  const baseLayers = writeTargetLayers();            // base layer(s) for the current view
-  const fnLayers   = baseLayers.map(fnLayerFor);     // paired Fn layer per role map
+  const keyName = keyDescription(confirmedKey);
+  const bases   = writeTargetBaseLayers();
+  const targets = (chosenFn ? [chosenFn] : fnChoices()).map(fn => ({ fn, layers: layersForFn(bases, fn) }));
 
   // The button stays busy from the check through the write: each change of its state is
   // spoken, and a flicker between them talks over the result.
   const resetBtn = $('btn-reset-key');
   setButtonBusy(resetBtn, true);
   try {
-    announce(`Checking ${keyDesc}. Please wait.`);
-    const baseChanged = await layerActionChanged(baseLayers[0], confirmedKey);
-    const fnChanged   = await layerActionChanged(fnLayers[0],   confirmedKey);
+    announce(`Checking ${withFn(chosenFn, keyName)}. Please wait.`);
+    const changed = [];
+    let unread = false;
+    for (const target of targets) {
+      const state = await layerActionChanged(target.layers[0], confirmedKey);
+      if (state === null) unread = true;
+      else if (state) changed.push(target);
+    }
 
-    // A read failed: don't guess, fall back to the plain base reset.
-    if (baseChanged === null || fnChanged === null) {
-      await performKeyReset(baseLayers, { desc: keyDesc, touchesBase: true });
-    } else if (!baseChanged && !fnChanged) {
-      announce(`${keyDesc} is already set to its default action, both on its own and with Fn. There is nothing to reset.`);
-    } else if (baseChanged && !fnChanged) {
-      await performKeyReset(baseLayers, { desc: keyDesc, touchesBase: true });
-    } else if (!baseChanged && fnChanged) {
-      await performKeyReset(fnLayers, { desc: `Fn + ${keyDesc}`, touchesBase: false });
+    if (unread) {
+      // A read failed: don't guess, fall back to the plain reset of the first target.
+      await resetTargets(keyName, targets.slice(0, 1));
+    } else if (!changed.length) {
+      const where = chosenFn ? '' : (hasSecondFn() ? ', on its own, with Fn and with Fn2' : ', both on its own and with Fn');
+      announce(`${withFn(chosenFn, keyName)} is already set to its default action${where}. There is nothing to reset.`);
+    } else if (changed.length === 1) {
+      await resetTargets(keyName, changed);
     } else {
-      // Both changed and independent: ask which one to reset.
-      openResetChoiceDialog(keyDesc, baseLayers, fnLayers);
+      openResetChoiceDialog(keyName, changed);
     }
   } finally {
     setButtonBusy(resetBtn, false);
@@ -28114,11 +28377,10 @@ function busyButtonClickGuard(ev) {
 }
 
 // Write the factory (or fallback) value for `confirmedKey` to every layer in
-// `layers`. `desc` is the spoken name of what is being reset; `touchesBase`
-// says whether a base layer is included (so the Step 2 list's "current action"
-// indicator is cleared). `successMsg`, when given, replaces the default
-// "reset to X" confirmation (used for the "both" case).
-async function performKeyReset(layers, { desc, touchesBase, successMsg, key = confirmedKey, btnId = 'btn-reset-key', silent = false } = {}) {
+// `layers`. `desc` is the spoken name of what is being reset. `successMsg`, when
+// given, replaces the default "reset to X" confirmation (used when several of a
+// key's actions are reset at once).
+async function performKeyReset(layers, { desc, successMsg, key = confirmedKey, btnId = 'btn-reset-key', silent = false } = {}) {
   const resetBtn = $(btnId);
   const fail = (msg) => {
     if (!silent) { playChirp(false); announce(msg); }
@@ -28149,7 +28411,8 @@ async function performKeyReset(layers, { desc, touchesBase, successMsg, key = co
       const layerNames = failures.map(layerName).join(' and ');
       return fail(`Reset partially failed. The ${layerNames} layer did not acknowledge. Please try again.`);
     }
-    if (touchesBase) currentKeymap.delete(key.idx);
+    // The Step 2 list shows one layer, so it changes only when that layer was reset.
+    if (layers.includes(writeTargetLayers()[0])) currentKeymap.delete(key.idx);
     refreshKeyListActionLabels();
     if (!silent) {
       playChirp(true);
@@ -28157,7 +28420,7 @@ async function performKeyReset(layers, { desc, touchesBase, successMsg, key = co
       const msg = successMsg || (primaryCode === 0x0001
         ? `${desc} has been reset, so it now does the same as ${keyDescription(key)} on its own.`
         : `${desc} has been reset to ${actionNameForCode(primaryCode)}.`);
-      announce(msg + writeTargetLayerNote());
+      announce(msg + writeTargetLayerNote(layers));
     }
     return true;
   } catch (err) {
@@ -28167,31 +28430,48 @@ async function performKeyReset(layers, { desc, touchesBase, successMsg, key = co
   }
 }
 
-// - Step 2 - reset-choice dialog (both base and Fn changed) -
-let resetChoiceContext = null;   // { keyDesc, baseLayers, fnLayers } while the dialog is open
+// - Step 2 - reset-choice dialog (more than one of the key's actions changed) -
+// Each target is { fn, layers }: a way of pressing the key, from fnChoices, and the
+// layers it is written to.
+let resetChoiceContext = null;   // { keyName, targets } while the dialog is open
 
-function openResetChoiceDialog(keyDesc, baseLayers, fnLayers) {
-  resetChoiceContext = { keyDesc, baseLayers, fnLayers };
-  const msg = `${keyDesc} has been changed in two ways: its normal action, and its Fn action (Fn plus ${keyDesc}). These are independent, so choose which one you want to reset.`;
-  $('reset-choice-desc').textContent = msg;
+const RESET_CHOICE_BUTTONS = ['btn-reset-base-only', 'btn-reset-fn-only', 'btn-reset-fn2-only'];   // by fn
+const RESET_ACTION_NAMES   = ['normal action', 'Fn action', 'Fn2 action'];
+
+const listInWords = items =>
+  (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+
+function openResetChoiceDialog(keyName, targets) {
+  resetChoiceContext = { keyName, targets };
+  const count = targets.length === 2 ? 'two' : 'three';
+  const names = targets.map(({ fn }) =>
+    `its ${RESET_ACTION_NAMES[fn]}` + (fn ? ` (${fn === 2 ? 'Fn2' : 'Fn'} plus ${keyName})` : ''));
+  const shared = targets.some(t => t.layers.every(isSharedLayer))
+    ? ' Your Mac and Windows layouts share the Fn2 action, so resetting it changes both.' : '';
+  $('h-reset-choice').textContent    = `This key has ${count} changes.`;
+  $('reset-choice-desc').textContent = `${keyName} has been changed in ${count} ways: ${listInWords(names)}. ` +
+    `These are independent, so choose which one you want to reset.${shared}`;
+  $('btn-reset-both').textContent = targets.length === 2 ? 'Reset both actions' : 'Reset all three actions';
+  RESET_CHOICE_BUTTONS.forEach((id, fn) => { $(id).hidden = !targets.some(t => t.fn === fn); });
   openDialog('reset-choice');
 }
 
+function resetTargets(keyName, targets) {
+  const names = listInWords(targets.map(t => `its ${RESET_ACTION_NAMES[t.fn]}`));
+  return performKeyReset(targets.flatMap(t => t.layers), {
+    desc: listInWords(targets.map(t => withFn(t.fn, keyName))),
+    successMsg: targets.length === 1 ? undefined
+      : `${keyName} has been reset. I${names.slice(1)} are ${targets.length === 2 ? 'both' : 'all'} back to their defaults.`,
+  });
+}
+
+// `which` is the button's data-choice: 'all', or a way of pressing the key.
 async function resetChoiceSelected(which) {
   const ctx = resetChoiceContext;
   resetChoiceContext = null;
   closeDialog('reset-choice');
-  if (!ctx || !confirmedKey) { moveFocus('btn-reset-key'); return; }
-  if (which === 'both') {
-    await performKeyReset(ctx.baseLayers.concat(ctx.fnLayers), {
-      desc: `${ctx.keyDesc} and its Fn action`,
-      touchesBase: true,
-      successMsg: `${ctx.keyDesc} has been reset. Its normal action and its Fn action are both back to their defaults.`,
-    });
-  } else if (which === 'base') {
-    await performKeyReset(ctx.baseLayers, { desc: ctx.keyDesc, touchesBase: true });
-  } else {
-    await performKeyReset(ctx.fnLayers, { desc: `Fn + ${ctx.keyDesc}`, touchesBase: false });
+  if (ctx && confirmedKey) {
+    await resetTargets(ctx.keyName, which === 'all' ? ctx.targets : ctx.targets.filter(t => t.fn === Number(which)));
   }
   moveFocus('btn-reset-key');
 }
@@ -28204,12 +28484,12 @@ function resetChoiceCancel() {
 }
 
 // - Connect - "Review Changes on This Keyboard" (changed-keys list) -
-// Lists every key on the CURRENT view's base + Fn layers whose current action is
+// Lists every key on the CURRENT view's base and Fn layers whose current action is
 // not its factory default, with a per-key reset and a reset-all. Reuses the same
 // dataset-backed detection (decodeAction) and reset machinery (performKeyReset)
 // as the Step 2 key reset. Scope is the current OS view only (mac OR windows),
 // matching the rest of the app; flip the OS to audit the other layout.
-let changedKeysScan = null;   // { rows:[{idx,key,kind,action}], baseLayer, fnLayer, view, failed? }
+let changedKeysScan = null;   // { rows:[{idx,key,fn,action}], layers (by fn), view, failed? }
 // Pause after opening the changed-keys dialog so its "Checking..." announcement
 // is heard before the scan result replaces it (screen readers have no
 // "speech finished" event to sequence against).
@@ -28247,44 +28527,39 @@ async function openChangedKeys() {
 }
 
 // Read the current view's base and Fn layers and collect every key that differs
-// from its factory default. `failed` is set when either layer could not be read, or
+// from its factory default. `failed` is set when any layer could not be read, or
 // the model has no layout, because an unread layer would otherwise list as having
 // no changes.
 async function scanChangedKeys() {
-  const view      = currentViewOS();               // 'mac' | 'windows'
-  const R         = activeLayerRoles();
-  const baseLayer = view === 'mac' ? R.mac : R.win;
-  const fnLayer   = fnLayerFor(baseLayer);
-  const rows      = [];
+  const view   = currentViewOS();               // 'mac' | 'windows'
+  const R      = activeLayerRoles();
+  const layers = fnChoices().flatMap(fn => layersForFn([view === 'mac' ? R.mac : R.win], fn));
+  const rows   = [];
 
   const layout = activeLayout();
-  if (!layout) return { failed: true, rows, baseLayer, fnLayer, view };
+  if (!layout) return { failed: true, rows, layers, view };
   // Step 2 builds stepKeys, and this can run before Step 2 is ever opened.
   if (!stepKeys.length) stepKeys = getStepKeys(layout);
-  const keys      = stepKeys;
-  const baseCodes = await readLayerKeys(baseLayer, keys);
-  const fnCodes   = baseCodes && await readLayerKeys(fnLayer, keys);
-  if (!baseCodes || !fnCodes) return { failed: true, rows, baseLayer, fnLayer, view };
+  const keys  = stepKeys;
+  const codes = [];
+  for (const layer of layers) {
+    const layerCodes = await readLayerKeys(layer, keys);
+    if (!layerCodes) return { failed: true, rows, layers, view };
+    codes.push(layerCodes);
+  }
   keys.forEach((key, idx) => {
     if (key.label === 'Fn' || key.label === 'Fn2') return;
-    const baseCode = baseCodes[idx];
-    if (baseCode !== null) {
-      const a = decodeAction(baseCode, key, baseLayer, false);
-      if (a !== 'Default') rows.push({ idx, key, kind: 'base', action: a });
-    }
-    const fnCode = fnCodes[idx];
-    if (fnCode !== null) {
-      const a = decodeAction(fnCode, key, fnLayer, true);
-      if (a !== 'Default') rows.push({ idx, key, kind: 'fn', action: a });
-    }
+    layers.forEach((layer, fn) => {
+      const code = codes[fn][idx];
+      if (code === null) return;
+      const action = decodeAction(code, key, layer, fn !== 0);
+      if (action !== 'Default') rows.push({ idx, key, fn, action });
+    });
   });
-  return { rows, baseLayer, fnLayer, view };
+  return { rows, layers, view };
 }
 
-function changedRowLabel(row) {
-  const base = keyDescription(row.key);
-  return row.kind === 'fn' ? `Fn + ${base}` : base;
-}
+const changedRowLabel = row => withFn(row.fn, keyDescription(row.key));
 
 function renderChangedKeys(scan) {
   changedKeysScan = scan;
@@ -28323,7 +28598,8 @@ function renderChangedKeys(scan) {
     const span = document.createElement('span');
     span.className   = 'chg-label';
     span.id          = `chg-label-${i}`;
-    span.textContent = `${label}. Current action: ${row.action}.`;
+    span.textContent = `${label}. Current action: ${row.action}.` +
+      (isSharedLayer(scan.layers[row.fn]) ? ' On both your Mac and Windows layouts.' : '');
 
     const btn = document.createElement('button');
     btn.id    = `chg-reset-${i}`;
@@ -28337,9 +28613,7 @@ function renderChangedKeys(scan) {
   });
 }
 
-function changedLayersFor(row) {
-  return [row.kind === 'fn' ? changedKeysScan.fnLayer : changedKeysScan.baseLayer];
-}
+const changedLayersFor = row => [changedKeysScan.layers[row.fn]];
 
 async function resetChangedRow(i) {
   if (!changedKeysScan) return;
@@ -28349,7 +28623,6 @@ async function resetChangedRow(i) {
   const ok = await performKeyReset(changedLayersFor(row), {
     key: { ...row.key, idx: row.idx },
     desc: label,
-    touchesBase: row.kind !== 'fn',
     btnId: `chg-reset-${i}`,
   });
   if (!ok) return;   // performKeyReset already announced the failure
@@ -28400,7 +28673,6 @@ async function resetAllChanged() {
     const ok = await performKeyReset(changedLayersFor(row), {
       key: { ...row.key, idx: row.idx },
       desc: changedRowLabel(row),
-      touchesBase: row.kind !== 'fn',
       btnId: btn.id,
       silent: true,
     });
@@ -28583,7 +28855,8 @@ function finishCaptureGesture(gesture) {
   if (keys.length > 1) {
     playErrorBuzz();
     announce(keys.some(isFn)
-      ? 'Fn and another key were pressed together. Press only the key on its own; to change what it does with Fn, tick "Use with the Fn key" once it is selected.'
+      ? 'Fn and another key were pressed together. Press only the key on its own; to change what it does with Fn, ' +
+        (hasSecondFn() ? 'choose Fn or Fn2 once it is selected.' : 'tick "Use with the Fn key" once it is selected.')
       : 'More than one key was pressed. Press only the key you want, on its own.');
     return;
   }
@@ -29494,7 +29767,7 @@ async function connectKeyboard() {
 // Sends Keychron's KC_GET_DEFAULT_LAYER (0xA3) over Raw HID. The reply's
 // second byte is the active default (base) layer. We compare it against the
 // model's role map: the Mac base is 0 on every board, but the Windows base is
-// 2 on canonical boards and 1 on the 5-layer boards, so we must NOT hardcode 2.
+// 2 on canonical boards, 1 on 5-layer ones and 3 on 6-layer ones, so never hardcode it.
 // Anything else (no reply, unexpected value) is treated as 'unknown'.
 async function detectOSMode() {
   if (!hidDevice) return 'unknown';
@@ -29808,8 +30081,8 @@ async function executeResetAll() {
 // Bump KEYABLE_VERSION by hand at a real release (MAJOR.MINOR.PATCH: a small
 // fix is a PATCH, a new feature a MINOR); update KEYABLE_RELEASE_DATE (ISO)
 // to that day. showAppVersion writes it under the page title and the Help page.
-const KEYABLE_VERSION       = '1.8';
-const KEYABLE_RELEASE_DATE  = '2026-12-05';   // ISO yyyy-mm-dd
+const KEYABLE_VERSION       = '1.9';
+const KEYABLE_RELEASE_DATE  = '2026-12-30';   // ISO yyyy-mm-dd
 
 // The human-friendly version string, e.g. "Version 1.3, released
 // 10 November 2026". Falls back to just the version if the date cannot be parsed.
@@ -30394,8 +30667,8 @@ function startProgress(id, text) {
   };
 }
 
-// Layers to back up = every layer the connected device reports (so the 5-layer
-// boards' FN2 round-trips), defaulting to the canonical 4 when unknown.
+// Layers to back up = every layer the connected device reports (so Fn2
+// layers round-trip), defaulting to the canonical 4 when unknown.
 function backupLayerList() {
   const n = (deviceLayerCount && deviceLayerCount >= 1) ? deviceLayerCount : 4;
   return Array.from({ length: n }, (_, i) => i);
@@ -31750,7 +32023,7 @@ async function readFnLock() {
 // `first` is 'f' when every swappable key types its F key on its own, 'media' when
 // none does, and 'mixed' otherwise.
 async function readFnLockLayout(baseLayer, keys) {
-  const fnLayer = fnLayerFor(baseLayer);
+  const fnLayer = fnLayerFor(baseLayer, 1);
   const plainKeys = keys.map(k => k.key);
   const base = await readLayerMatrix(baseLayer, plainKeys);
   const fn   = base && await readLayerMatrix(fnLayer, plainKeys);
@@ -31853,7 +32126,7 @@ async function readLayoutKeys() {
   const switchKeys = layoutSwitchKeys();
   if (!layout || !switchKeys.length) return null;
   const R = activeLayerRoles();
-  const fnLayers = [fnLayerFor(R.mac), fnLayerFor(R.win)];
+  const fnLayers = [fnLayerFor(R.mac, 1), fnLayerFor(R.win, 1)];
   const codes = Object.fromEntries(switchKeys.map(k => [k.os, k.code]));
   const keys = layout.keys.filter(k => /^[A-Z]$/.test(k.label));
   const maps = [];
@@ -32093,12 +32366,11 @@ const MACRO_DEFAULT_SPEED_MS = 30;       // default pause between key presses; 0
 // disconnect and is not saved, so one keyboard's choice never carries to another.
 let writeTarget = null;   // 'mac' | 'windows' | null (undetected, no choice yet)
 
-// Fn-layer mode. When true, a remap targets the Fn layer paired with the base
-// layer (fnLayerFor), so the action happens on "Fn + this key" instead of the key
-// on its own. writeTarget chooses the OS side (Mac or Windows), useFnLayer chooses
-// base or Fn within that side. Deliberately NOT a saved setting, and OFF on every
-// load, so a fresh session never silently writes to the Fn layer.
-let useFnLayer = false;
+// Which way of pressing the key a remap is for, from fnChoices: 0 on its own, 1 with Fn,
+// 2 with Fn2. writeTarget chooses the OS side and this chooses the layer within it
+// (fnLayerFor). Deliberately NOT a saved setting, and 0 on every load, so a fresh
+// session never silently writes to an Fn layer.
+let chosenFn = 0;
 
 function currentMacroLayout() {
   const stored = readSetting('macroLayout');
@@ -32618,7 +32890,7 @@ function loadStep3() {
   $('step3-selected-key').textContent = '';
 
   applyWriteTargetView();   // sets the write-target summary, action list, and labels
-  initUseFnLayer();    // sync the Fn checkbox from state; also sets the heading
+  syncFnChoice();      // the Fn controls follow the state; also sets the heading
 
   if (activeLayout()) {
     populateSingleKeyFilter();
@@ -32635,41 +32907,45 @@ function currentViewOS() {
   return currentOSMode === 'mac' ? 'mac' : 'windows';
 }
 
-// The base layer(s) a write goes to: the Mac or Windows base from the role map.
-// With no layout set (the switch is undetected and nothing is chosen yet), a reset
-// goes to both layers so a default-restore is never silently skipped. Remaps
-// never reach this case: stageRemap asks first.
-function writeTargetLayers() {
+// The Mac or Windows base layer being edited, from the role map. With no layout set (the
+// switch is undetected and nothing is chosen yet), a reset goes to both layers so a
+// default-restore is never silently skipped. Remaps never reach this case: stageRemap
+// asks first.
+function writeTargetBaseLayers() {
   const R = activeLayerRoles();
-  let base;
   switch (writeTarget) {
-    case 'mac':     base = [R.mac];        break;
-    case 'windows': base = [R.win];        break;
-    default:        base = [R.mac, R.win];
+    case 'mac':     return [R.mac];
+    case 'windows': return [R.win];
+    default:        return [R.mac, R.win];
   }
-  // Fn mode maps each base layer to its paired Fn layer via the role map. On
-  // canonical boards that is base + 1; on the 5-layer boards it is not.
-  return useFnLayer ? base.map(fnLayerFor) : base;
 }
+
+// The layer(s) a write goes to: the base being edited, or the Fn layer chosen for it.
+const writeTargetLayers = () => layersForFn(writeTargetBaseLayers(), chosenFn);
 
 // Human-readable name for a layer number, used in partial-write messages.
 function layerName(l) {
   const R = activeLayerRoles();
   if (l === R.mac)   return 'Mac';
   if (l === R.macFn) return 'Mac Fn';
+  if (l === R.macFn2) return 'Mac Fn2';
   if (l === R.win)   return 'Windows';
   if (l === R.winFn) return 'Windows Fn';
-  if (R.fn2 !== undefined && l === R.fn2) return 'Fn2';
+  if (l === R.winFn2) return 'Windows Fn2';
+  if (l === R.fn2)   return 'Fn2';
   return `layer ${l}`;
 }
 
-// The selected/confirmed key's display label, prefixed with "Fn + " while Fn
-// mode is on. Used everywhere we speak or show the target key to the user
-// (headings, confirmations, announcements, the Step 2 key list).
+// A key's name with the Fn key held for a choice from fnChoices: "Home", "Fn + Home" or
+// "Fn2 + Home".
+const withFn = (fn, keyName) => ['', 'Fn + ', 'Fn2 + '][fn] + keyName;
+
+// The selected/confirmed key's display label for the chosen way of pressing it. Used
+// everywhere we speak or show the target key to the user (headings, confirmations,
+// announcements, the Step 2 key list).
 function fnDesc(key) {
   const d = keyDescription(key);
-  if (!d) return d;
-  return useFnLayer ? `Fn + ${d}` : d;
+  return d ? withFn(chosenFn, d) : d;
 }
 
 // Modifier display names per view. Keycodes never change (QK_LCTL/LSFT/LALT/
@@ -32717,17 +32993,21 @@ function writeTargetMismatchText() {
   return '';
 }
 
-// Post-apply/reset note naming the layout the change landed on, plus the "flip
-// the switch" caveat when the physical switch is set to the other OS. This is
+const SHARED_FN2_NOTE = 'Fn2 is shared, so this change applies to both your Mac and Windows layouts.';
+
+// Post-apply/reset note naming the layout the change to `layers` landed on, plus the
+// "flip the switch" caveat when the physical switch is set to the other OS. This is
 // where the "I remapped a key and nothing happened" confusion strikes, so the
-// confirmation says so outright.
-function writeTargetLayerNote() {
+// confirmation says so outright. A shared Fn2 layer works in both switch positions.
+function writeTargetLayerNote(layers) {
+  if (layers.every(isSharedLayer)) return ` ${SHARED_FN2_NOTE}`;
   const view = currentViewOS();  // 'mac' | 'windows'
   let note = ` This change is on your ${view === 'mac' ? 'Mac' : 'Windows'} layout.`;
   if (currentOSMode === 'windows' && view === 'mac')
     note += ' Your keyboard switch is set to Windows, so it takes effect when you flip the switch to Mac.';
   else if (currentOSMode === 'mac' && view === 'windows')
     note += ' Your keyboard switch is set to Mac, so it takes effect when you flip the switch to Windows.';
+  if (layers.some(isSharedLayer)) note += ' Fn2 is shared, so its part applies to both layouts.';
   return note;
 }
 
@@ -32739,6 +33019,8 @@ function writeTargetSummary() {
     return "Currently not set. Your keyboard's Mac and Windows switch could not be detected, so choose a layout before applying a change.";
   const view  = writeTarget === 'mac' ? 'Mac' : 'Windows';
   const other = writeTarget === 'mac' ? 'Windows' : 'Mac';
+  if (writeTargetLayers().every(isSharedLayer))
+    return `Currently set to your ${view} layout. ${SHARED_FN2_NOTE}`;
   if (currentOSMode === writeTarget)
     return `Currently set to your ${view} layout, which matches your keyboard's switch.`;
   if (currentOSMode === 'mac' || currentOSMode === 'windows')
@@ -32857,36 +33139,49 @@ function followSwitchForWriteTarget() {
   writeTarget = (currentOSMode === 'mac' || currentOSMode === 'windows') ? currentOSMode : null;
 }
 
-// - Step 2 - Fn-layer toggle -
+// - Step 2 - Fn choice -
+// A board with one Fn key has a checkbox; one with two has a radio for each way of
+// pressing the key.
+const fnRadios = () => Array.from(document.querySelectorAll('input[name="fn-choice"]'));
 
-// Reflect the Fn checkbox into state, refresh the wording that mentions the
-// target key, and read back what the key currently does on the newly-chosen
-// layer so the user hears it. Called on every toggle.
 function onUseFnLayerChange() {
-  const box = $('use-fn-layer');
-  useFnLayer = !!(box && box.checked);
+  chosenFn = $('use-fn-layer').checked ? 1 : 0;
+  fnChoiceChanged(chosenFn
+    ? 'Fn layer on. This change will apply to Fn plus this key.'
+    : 'Fn layer off. This change will apply to the key on its own.');
+}
+
+// The screen reader reads the radio itself, so only the key's current action is added.
+function onFnRadioChange(ev) {
+  chosenFn = Number(ev.target.value);
+  fnChoiceChanged('');
+}
+
+// Refresh the wording that mentions the target key, and read back what the key currently
+// does on the newly chosen layer. One combined announcement: the live region only keeps
+// the last message, so `lead` and the current action must be spoken together.
+function fnChoiceChanged(lead) {
   refreshFnLabels();
-  // The Step 2 key list "Current action" text follows the base/Fn layer, so
-  // relabel now and re-read the board for the newly-targeted layer.
+  // The Step 2 key list "Current action" text follows the chosen layer, so
+  // relabel now and re-read the board for it.
   refreshKeyListActionLabels();
   refreshCurrentKeymap();
-  const lead = useFnLayer
-    ? 'Fn layer on. This change will apply to Fn plus this key.'
-    : 'Fn layer off. This change will apply to the key on its own.';
-  // One combined announcement: the live region only keeps the last message, so
-  // the mode change and the current-action read must be spoken together.
   announceCurrentActionForKey(lead);
 }
 
-// Sync the checkbox from state and refresh the target-key wording. Fn is
-// per-remap, not sticky: it resets to off whenever the user confirms a new key
-// or goes back to choose a different one, so the selected-key section opens
-// with Fn off unless it is still on from the current in-progress remap. The
-// checkbox always mirrors that state. Also called from loadStep3 so the Step 3
-// heading reflects the choice carried over from Step 2.
-function initUseFnLayer() {
-  const box = $('use-fn-layer');
-  if (box) box.checked = useFnLayer;
+// Show the control that suits the board and set it from the state. The choice is
+// per-remap, not sticky: it goes back to the key on its own whenever the user confirms a
+// new key or goes back to choose a different one. Also called from loadStep3 so the
+// Step 3 heading reflects the choice carried over from Step 2.
+function syncFnChoice() {
+  const two = hasSecondFn();
+  $('fn-one-key').hidden  = two;
+  $('fn-two-keys').hidden = !two;
+  $('use-fn-layer').checked = chosenFn === 1;
+  fnRadios().forEach(radio => { radio.checked = Number(radio.value) === chosenFn; });
+  // Emptied rather than hidden: a hidden description is still read with its control.
+  $('fn2-shared-note').textContent = activeLayerRoles().fn2 === undefined
+    ? '' : 'Your Mac and Windows layouts share Fn2, so this changes both.';
   refreshFnLabels();
 }
 
@@ -32899,7 +33194,7 @@ function refreshFnLabels() {
     ? `Step 3. Choose an Action for ${keyDesc}.`
     : 'Step 3. Choose an Action for Selected Key.';
   // The Step 2 "You have selected" heading follows the Fn choice too, since
-  // the checkbox lives in that section.
+  // its controls live in that section.
   const h2 = $('h-key-selected');
   if (h2 && confirmedKey) {
     h2.textContent = `You have selected: ${fnDesc(confirmedKey)}`;
@@ -32918,7 +33213,7 @@ function currentTargetKey() {
 }
 
 // Read the selected key's keycode on the currently-targeted layer and announce
-// what it does now. On the Fn layer a transparent key (KC_TRNS) means the Fn
+// what it does now. On an Fn layer a transparent key (KC_TRNS) means the Fn
 // chord has no action of its own and falls through to the base key, so we say
 // so explicitly ("Fn + Home currently falls through to Home").
 async function announceCurrentActionForKey(lead = '') {
@@ -32926,17 +33221,17 @@ async function announceCurrentActionForKey(lead = '') {
   const key = currentTargetKey();
   if (!key) { if (lead) announce(lead); return; }
   const base   = keyDescription(key);
-  const prefix = useFnLayer ? `Fn + ${base}` : base;
+  const prefix = withFn(chosenFn, base);
 
   const layer = writeTargetLayers()[0];
   const code  = await readKeyCodeOnLayer(layer, key);
   if (code === null) { if (lead) announce(lead); return; }
 
-  if (useFnLayer && code === 0x0001) {   // KC_TRNS on the Fn layer = fall through
+  if (chosenFn && code === 0x0001) {   // KC_TRNS on an Fn layer = fall through
     say(`${prefix} currently falls through to ${base}.`);
     return;
   }
-  const action = decodeAction(code, key, layer, useFnLayer);
+  const action = decodeAction(code, key, layer, chosenFn !== 0);
   const spoken = action === 'Default' ? base : action;
   say(`${prefix} is currently set to ${spoken}.`);
 }
@@ -33901,7 +34196,8 @@ function stageRemap(code, desc) {
   step3PendingCode = code;
   step3PendingDesc = desc;
   const keyDesc = selectedKey ? fnDesc(selectedKey) : '(unknown key)';
-  $('apply-confirm-text').textContent = `Remapping "${keyDesc}" to: ${desc}`;
+  const shared  = writeTargetLayers().every(isSharedLayer);
+  $('apply-confirm-text').textContent = `Remapping "${keyDesc}" to: ${desc}` + (shared ? `. ${SHARED_FN2_NOTE}` : '');
   if (writeTarget === null) openWriteTargetDialog(true);
   else                      openDialog('apply-confirm');
 }
@@ -33966,7 +34262,7 @@ async function applyRemap() {
       // Reflect the new mapping in the Step 2 listbox so it stays accurate
       // without re-reading the whole keymap when the user goes back.
       if (selectedKey.idx !== undefined && stepKeys[selectedKey.idx]) {
-        const action = decodeAction(code, stepKeys[selectedKey.idx], writeTargetLayers()[0], useFnLayer);
+        const action = decodeAction(code, stepKeys[selectedKey.idx], writeTargetLayers()[0], chosenFn !== 0);
         if (action === 'Default') currentKeymap.delete(selectedKey.idx);
         else                      currentKeymap.set(selectedKey.idx, action);
       }
@@ -34004,7 +34300,7 @@ function showRemapResult(success, errMsg) {
           '<button data-action="goToSection" data-section="connect">Finished</button>' +
         '</div>' +
       '</div>';
-    const layerNote = writeTargetLayerNote();
+    const layerNote = writeTargetLayerNote(writeTargetLayers());
     $('s3-result-msg').textContent = `"${keyDesc}" has been remapped to: ${step3PendingDesc}.${layerNote}`;
     announce(`Remap successful. ${keyDesc} is now set to ${step3PendingDesc}.${layerNote}`);
   } else {
@@ -34072,6 +34368,7 @@ function onButtonAction(ev) {
 function bindFormControls() {
   $('restore-file-input').addEventListener('change', restoreFileChosen);
   $('use-fn-layer').addEventListener('change', onUseFnLayerChange);
+  fnRadios().forEach(radio => radio.addEventListener('change', onFnRadioChange));
   for (const mod of MOD_KINDS) {
     $(`mod-${mod}`).addEventListener('change', updateShortcutPreview);
     $(`step-mod-${mod}`).addEventListener('change', updateStepKeyPreview);

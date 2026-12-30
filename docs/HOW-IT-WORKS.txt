@@ -59,12 +59,14 @@ versa. There is deliberately no "write to both" option: shortcuts and system
 actions use different keys on a Mac and on Windows, so one change copied to
 both sides would be wrong on one of them.
 
-Not every board uses that order. A few (the V2 Max, K6 Pro, and wired V2)
-have five layers arranged differently, so the Windows and Fn layers are not
-where the others keep them. KeyAble never assumes the order: it looks up
-each model's real layer arrangement, asks the keyboard how many layers it has
-on connection as a safety check, and preserves the fifth layer untouched in
-backup and restore.
+Not every board uses that order. Boards with a second Fn key, Fn2, have more
+layers. On most of them (the V2 Max and K6 Pro, for example) Mac and Windows
+share one Fn2 layer, five in all, so an Fn2 change applies to both, and KeyAble
+says so. On the V2 Ultra 8K and B11 Pro each side has its own, six in all. The
+Windows and Fn layers are then not where the four-layer boards keep them.
+KeyAble never assumes the order: it looks up each model's real layer
+arrangement, and asks the keyboard how many layers it has on connection as a
+safety check.
 
 Most keys (letters, numbers, function row) are identical on both sides. Only a
 handful of modifier keys actually differ between Mac and Windows (Command vs

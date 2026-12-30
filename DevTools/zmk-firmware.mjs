@@ -87,7 +87,7 @@ function readUf2(file) {
 }
 
 // Product IDs next to Keychron's vendor ID: the USB device descriptor.
-function imagePids(image) {
+export function imagePids(image) {
   const pids = new Set();
   for (let i = 0; i + 4 <= image.length; i += 2) {
     if (image.readUInt16LE(i) === KEYCHRON_VID) pids.add(image.readUInt16LE(i + 2));
@@ -342,10 +342,10 @@ const KEYCHRON_KEY_NAMES = {
 };
 
 // The layout entry for a ZMK board, keys in transform order. `board` is { pid, rows, cols,
-// keys: [{ row, col }], layers, roles: { mac, win, macFn, winFn }, knob }, knob being one of
-// keys or null; `v` is the branch's keycode enum values.
+// keys: [{ row, col }], layers, roles (as layerRoles in zmk-source.mjs), knob }, knob being
+// one of keys or null; `v` is the branch's keycode enum values.
 // - a plain key (LABEL_TO_KEYCODE) is named by its Windows code, then by its Mac code;
-// - the Fn key, macro keys and Keychron's own keys are named by what they do;
+// - the Fn keys, macro keys and Keychron's own keys are named by what they do;
 // - two keys with one name, as the two B keys of an Alice layout, are told apart as left
 //   and right.
 // `board.keys` must be in transform order.
@@ -354,11 +354,13 @@ export function zmkLayout(board, v, { LABEL_TO_KEYCODE }) {
   for (const [label, code] of Object.entries(LABEL_TO_KEYCODE)) labelOf[code] ??= label;
   const byCode = {};
   for (const [name, label] of Object.entries(KEYCHRON_KEY_NAMES)) if (name in v) byCode[v[name]] = label;
-  const { mac, win, macFn, winFn } = board.roles;
+  const { mac, win, macFn, winFn, macFn2, winFn2 } = board.roles;
+  const opens = (code, ...layers) => layers.some(l => l !== undefined && code === (v.QK_MOMENTARY | l));
   const at = (l, k) => board.layers[l][`${k.row},${k.col}`];
   const nameOf = code => {
     if (labelOf[code]) return labelOf[code];
-    if (code === (v.QK_MOMENTARY | macFn) || code === (v.QK_MOMENTARY | winFn)) return 'Fn';
+    if (opens(code, macFn, winFn)) return 'Fn';
+    if (opens(code, macFn2, winFn2)) return 'Fn2';
     if ((code & ~0xFF) === v.QK_MACRO) return `M${code & 0xFF}`;
     return byCode[code];
   };
